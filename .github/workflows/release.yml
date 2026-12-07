@@ -1,0 +1,33 @@
+name: Attach beta assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing draft beta tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - name: Package the local runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta$ ]]
+          [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == true ]]
+          name="adv-emu-${RELEASE_TAG#v}"
+          git archive --format=zip --prefix="$name/" --output="$name.zip" HEAD \
+            README.md LICENSE index.html css src server firmware/examples assets docs/licenses
+          sha256sum "$name.zip" > SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" --clobber "$name.zip" SHA256SUMS.txt
