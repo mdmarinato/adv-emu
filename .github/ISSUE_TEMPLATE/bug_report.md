@@ -1,13 +1,13 @@
 ---
 name: Simulator bug
-about: Report unexpected behavior in ADV-EMU
+about: Report unexpected behavior in ADV-emu
 title: ""
 labels: bug
 ---
 
 ## Setup
 
-Include your browser and version, the ADV-EMU revision if known, and the example or module you ran.
+Include your browser and version, the ADV-emu revision if known, and the example or module you ran.
 
 ## Steps to reproduce
 

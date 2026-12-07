@@ -1,19 +1,21 @@
-# Web emulator for M5Stack Cardputer ADV
+# ADV-emu for M5Stack Cardputer ADV
 
-ADV-EMU is a browser simulator for the M5Stack Cardputer ADV. Run the included examples or load JavaScript modules to test display, keyboard, side buttons, speaker and simulated microSD storage.
+ADV-emu is a browser emulator for testing Cardputer ADV projects written as JavaScript modules. It puts the 240 × 135 display and 56-key keyboard on an interactive board image, alongside a firmware editor and serial console.
 
-[Install and run](docs/install.md) · [Controls guide](docs/controls.md) · [Documentation](docs/README.md)
+[Run and verify](docs/install.md) · [Controls guide](docs/controls.md) · [Documentation](docs/README.md)
 
-## Run a firmware module
+![ADV-emu showing its interactive Cardputer ADV panel, firmware editor and serial console](docs/media/adv-emu.png)
 
-Open the simulator, select `hello.js` and press **Run**. To try your own module, choose **Open .js, .mjs or .zip**. See the firmware guide for the module format and supported M5 calls. [Firmware guide](docs/firmware.md)
+## Try the examples
 
-ADV-EMU runs JavaScript modules against its simulated M5 API. ESP32-S3 binaries (`.bin` and `.elf`) require a compatible runtime. Check hardware timing, IMU, GPIO and infrared behavior on a physical Cardputer ADV.
+Select `hello.js` and press **Run** to check the display. Select `pcm_synth.js`, press **Run** and play **A S D F G H J K** on the board or your keyboard to test PCM audio. Use **Open file** to run your own JavaScript module or a ZIP containing `main.js`. [Firmware module guide](docs/firmware.md)
+
+ADV-emu runs JavaScript through a simulated M5 API. For ESP32-S3 binaries, board timing and physical peripherals, use the Cardputer ADV or a compatible hardware emulator. [Controls guide](docs/controls.md)
 
 ## Support and contributions
 
-For unexpected behavior, include your browser version, the example or module you ran, and the shortest steps to reproduce the issue. [Open an issue](https://github.com/mdmarinato/adv-emu/issues/new/choose) · [Contribution guide](.github/CONTRIBUTING.md)
+Use the issue templates to report an unexpected behavior or suggest an improvement. Include your browser version, the firmware module and the shortest steps to reproduce a bug. [Bug report](https://github.com/mdmarinato/adv-emu/issues/new?template=bug_report.md) · [Feature request](https://github.com/mdmarinato/adv-emu/issues/new?template=feature_request.md) · [Contribution guide](.github/CONTRIBUTING.md)
 
 ## Attribution and use
 
-ADV-EMU is an independent project by mdmarinato. Its browser workflow was inspired by Joakim Eriksson's FM-1 emulator. The interactive device panel uses the Cardputer ADV artwork from David Montero Crespo's Velxio. [fm1-emu](https://github.com/joakimeriksson/fm1-emu) · [Velxio artwork and license](assets/velxio/README.md)
+ADV-emu is an independent project by mdmarinato. Its code is distributed under the GNU General Public License version 3 only. The Cardputer ADV artwork comes from David Montero Crespo’s Velxio under the GNU Affero General Public License version 3 or later. Joakim Eriksson’s FM-1 emulator inspired the browser workflow. [Project license](LICENSE) · [Third-party credits and licenses](docs/credits.md)

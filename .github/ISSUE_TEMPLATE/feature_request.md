@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement to ADV-EMU
+about: Suggest an improvement to ADV-emu
 ---
 
 ## What would you like to do?

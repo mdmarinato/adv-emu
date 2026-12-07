@@ -4,7 +4,7 @@ export function setup(M5) {
   d.setTextColor(0xffff, 0);
   d.setTextSize(2);
   d.setCursor(10, 10);
-  d.println('ADV-EMU ok');
+  d.println('ADV-emu ok');
 }
 
 export function loop(M5) {

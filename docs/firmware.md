@@ -1,10 +1,11 @@
-# Firmware modules for ADV-EMU
+# Firmware modules for ADV-emu
 
-Export `setup(M5)`, `loop(M5)` or both from a JavaScript module.
+Write a JavaScript module that exports `setup(M5)`, `loop(M5)` or both. The emulator calls `setup` when the module starts and `loop` once per browser animation frame while it runs.
 
 ```js
 export function setup(M5) {
-  M5.Display.println('Hello');
+  M5.Display.setTextColor(0xffff);
+  M5.Display.println('Hello, Cardputer');
 }
 
 export function loop(M5) {
@@ -12,34 +13,33 @@ export function loop(M5) {
 }
 ```
 
-Paste the module into the editor or open a `.js` or `.mjs` file. To load it from a ZIP, include a self-contained `main.js`. Load modules you trust, because the browser executes their JavaScript.
+## Load a module
 
-| API | Operations |
+Paste the code into the editor and press **Run**, or use **Open file** to load a `.js`, `.mjs` or `.zip` file. Put a self-contained `main.js` at the root of a ZIP. For code split across files, bundle it into one module before loading. Open modules from trusted sources, since the browser executes their JavaScript. [Examples](../firmware/examples/)
+
+## M5 API
+
+| API | Supported behavior |
 | --- | --- |
-| `M5.Display` | Text, RGB565 colors, lines, rectangles and circles on the 240 × 135 display |
-| `M5.Keyboard` | `isKeyPressed`, `wasKeyPressed`, `wasKeyReleased` and `keysState` |
-| `M5.BtnA` and `M5.BtnB` | `isPressed` and `wasPressed` for G0 and SIDE |
-| `M5.Speaker` | `tone`, `beep`, `playRaw`, `queuedSeconds`, `stop` and `setVolume` |
-| `M5.Sd` | `write`, `read`, `exists`, `remove` and `list` using browser storage |
-| `M5.Serial` | `print` and `println` in the console |
-| `M5.millis()` | Milliseconds since the page initialized the M5 API |
+| `M5.Display` | Draw RGB565 text and shapes on the 240 × 135 LCD |
+| `M5.Keyboard` | Query held and changed keys with `isKeyPressed`, `wasKeyPressed`, `wasKeyReleased` and `keysState` |
+| `M5.BtnA` and `M5.BtnB` | Check G0 and SIDE with `isPressed` and `wasPressed` |
+| `M5.Speaker` | Play tones or PCM with `tone`, `beep`, `playRaw`, `queuedSeconds`, `stop` and `setVolume` |
+| `M5.Sd` | Read, write, list and remove text records in browser storage |
+| `M5.Serial` | Write to the serial console with `print` and `println` |
+| `M5.millis()` | Read milliseconds since the page initialized the M5 API |
+| `M5.IR.send(code)` | Log a simulated infrared send to the serial console |
 
-See the [example modules](../firmware/examples/), [API implementation](../src/api/m5.js) and [keyboard layout](../src/board/cardputer-adv.js).
+See the [M5 adapter](../src/api/m5.js) and the [key layout](../src/board/cardputer-adv.js) for implementation details.
 
 ## Stream PCM audio
 
-`M5.Speaker.playRaw(samples, length, sampleRate, stereo)` queues signed 16-bit PCM from an `Int16Array`. The default length is the full array, the default sample rate is 44,100 Hz, and the default channel layout is mono. For stereo, interleave the left and right samples and pass their combined count as `length`. The sample rate must be between 8,000 and 96,000 Hz.
+`M5.Speaker.playRaw(samples, length, sampleRate, stereo)` queues signed 16-bit samples from an `Int16Array`. It defaults to the full array, 44,100 Hz and mono. For stereo, interleave the left and right samples and pass their combined count as `length`. Supported sample rates range from 8,000 to 96,000 Hz.
 
-The function copies the samples before returning, so the caller can reuse the array. It returns `false` for invalid parameters or when the block would extend the queue past 250 ms. Keep the unqueued block for a later frame on a full queue. Use `queuedSeconds()` to maintain a small playback buffer. At 22,050 Hz, a 128-sample block lasts about 5.8 ms, so one animation frame can enqueue several blocks.
+The function copies the samples and returns `true` when it queues the block. It returns `false` for invalid input or when the block would take the queue past 250 ms. Use `queuedSeconds()` to maintain a small buffer and retry an audio block after space becomes available. At 22,050 Hz, a 128-sample block lasts about 5.8 ms, so a single animation frame can queue several blocks.
 
-`setVolume()` uses the simulator's 0–1 scale for tones and PCM. `M5.Speaker.stop()` cancels pending sounds. The simulator also clears audio when stopping, resetting or starting a firmware module. See [the FM example](../firmware/examples/pcm_synth.js).
+`setVolume()` uses a 0–1 scale. `stop()` cancels audio immediately. The app also clears pending sounds when the user stops, resets or starts a module. [PCM synthesizer example](../firmware/examples/pcm_synth.js)
 
-## Port Arduino logic
+## Port logic from Arduino
 
-Keep state handling in `loop(M5)` and map the display and keyboard calls to the simulated API. Use `M5.millis()` to schedule work. `M5.delay()` logs a warning and returns immediately. Test file reads and writes with `M5.Sd`, then check the port on a Cardputer ADV with the official library.
-
-## Proposed improvements
-
-- Support ZIP archives containing multiple modules and relative imports.
-- Model the IMU through DeviceMotion and add a peripheral for the GPIO header.
-- Import and export simulated microSD contents.
+Keep state in `loop(M5)` and adapt the display and input calls to the simulator API. Schedule actions with `M5.millis()`. `M5.delay()` logs a warning and returns immediately. Check hardware timing, audio levels and physical peripherals on a Cardputer ADV.
