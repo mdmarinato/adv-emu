@@ -1,6 +1,7 @@
 const $ = selector => document.querySelector(selector);
 const pages = location.origin === 'https://mdmarinato.github.io' && location.pathname.startsWith('/adv-emu/');
 const apiBase = pages ? 'http://127.0.0.1:3003' : '';
+const littleseedStart = 'littleseed start';
 
 export function bindBinaryRunner(display, stopModule) {
   const runtime = $('#runtime');
@@ -22,6 +23,7 @@ export function bindBinaryRunner(display, stopModule) {
   let lcd;
   let connected = false;
   let serviceReady = false;
+  let usesStartupPrompt = false;
 
   async function request(path, body) {
     const response = await fetch(apiBase + path, body === undefined ? {} : {
@@ -60,6 +62,7 @@ export function bindBinaryRunner(display, stopModule) {
   function update(result) {
     if (generation !== result.generation) {
       generation = result.generation;
+      usesStartupPrompt = false;
       if (connected) display.clear();
     }
     cursor = result.audioCursor;
@@ -73,13 +76,19 @@ export function bindBinaryRunner(display, stopModule) {
     command.disabled = serialInput.querySelector('button').disabled = !result.running;
     if (!connected) return;
     if (lcd) {
+      if (lcd[0] === `> ${littleseedStart}`) {
+        if (!usesStartupPrompt && !command.value) command.value = littleseedStart;
+        usesStartupPrompt = true;
+      }
       display.clear();
-      display.setCursor(8, 8);
-      display.setTextColor(0xbfed);
-      display.print('LITTLE SEED');
+      if (!usesStartupPrompt) {
+        display.setCursor(8, 8);
+        display.setTextColor(0xbfed);
+        display.print('littleseed');
+      }
       display.setTextColor(0xdedb);
       lcd.forEach((line, i) => {
-        display.setCursor(8, 27 + i * 15);
+        display.setCursor(8, (usesStartupPrompt ? 8 : 27) + i * 15);
         display.print(line);
       });
     }
@@ -204,7 +213,9 @@ export function bindBinaryRunner(display, stopModule) {
       shift = false;
     },
     stopKick() {
-      if (connected && lcd && !command.disabled) change('/api/input', new TextEncoder().encode('stop()\n'));
+      if (connected && lcd && lcd[0] !== `> ${littleseedStart}` && !command.disabled) {
+        change('/api/input', new TextEncoder().encode('stop()\n'));
+      }
     },
   };
 }

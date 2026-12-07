@@ -12,7 +12,7 @@ Run compatible ESP32-S3 firmware with a virtual display and serial input, or try
 
 ## Run an ESP32-S3 binary
 
-Start with the Little Seed 0.0.2 Beta [application binary](https://github.com/mdmarinato/littleseed/releases/download/v0.0.2-beta/little-seed-cardputer-adv.bin) and [matching flash profile](https://github.com/mdmarinato/littleseed/releases/download/v0.0.2-beta/flash-profile.zip). Install Python 3.12 or later and Espressif QEMU with the `esp32s3` machine. Linux was tested with QEMU 9.2.2. [QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
+Start with the littleseed 0.0.2 Beta [application binary](https://github.com/mdmarinato/littleseed/releases/download/v0.0.2-beta/little-seed-cardputer-adv.bin) and [matching flash profile](https://github.com/mdmarinato/littleseed/releases/download/v0.0.2-beta/flash-profile.zip). Install Python 3.12 or later and Espressif QEMU with the `esp32s3` machine. Linux was tested with QEMU 9.2.2. [QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
 
 Extract the ADV-emu ZIP and flash profile ZIP side by side. From the ADV-emu directory, run:
 
@@ -20,9 +20,9 @@ Extract the ADV-emu ZIP and flash profile ZIP side by side. From the ADV-emu dir
 python3 -m server.run --profile ../flash-profile
 ```
 
-Open **http://127.0.0.1:3003/**, select **ESP32-S3 binary → Application**, upload the Little Seed binary and click **Run QEMU**. When the LCD shows **STOPPED**, use **Serial command** to play Little Seed. Its UART bridge supplies LCD status and audio.
+Open **http://127.0.0.1:3003/**, select **ESP32-S3 binary → Application**, upload the littleseed binary and click **Run QEMU**. When the LCD shows **STOPPED**, use **Serial command** to play littleseed. Its UART bridge supplies LCD status and audio.
 
-Pass `--qemu /path/to/qemu-system-xtensa` if QEMU is outside your PATH. Choose **Full flash** for a merged image. If your Little Seed release includes `little-seed-full-flash.bin`, open that file in this mode. You can start the server without `--profile`. [Little Seed releases](https://github.com/mdmarinato/littleseed/releases)
+Pass `--qemu /path/to/qemu-system-xtensa` if QEMU is outside your PATH. Choose **Full flash** for a merged image. If your littleseed release includes `little-seed-full-flash.bin`, open that file in this mode. You can start the server without `--profile`. [littleseed releases](https://github.com/mdmarinato/littleseed/releases)
 
 <a name="run-little-seed-on-windows"></a>
 

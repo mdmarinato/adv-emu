@@ -106,7 +106,7 @@ class Session:
         if line.rstrip(b"\r") == b"ADVEMU READY 1":
             self.screen = None
             self.audio.clear()
-            self.append_serial(b"Little Seed UART bridge detected.\n")
+            self.append_serial(b"littleseed UART bridge detected.\n")
             try:
                 os.write(process.stdin.fileno(), b"ADVEMU START 1\n")
             except OSError as error:
