@@ -1,38 +1,36 @@
 # ADV-emu
 
-ADV-emu runs compatible ESP32-S3 firmware in Espressif QEMU on your computer. Its browser interface shows a virtual M5Stack Cardputer ADV and provides serial input. Little Seed supplies LCD status and audio through its UART bridge.
+ADV-emu is a local development tool for M5Stack Cardputer ADV. Run compatible ESP32-S3 firmware in Espressif QEMU with a virtual display and serial input, or try JavaScript modules in the browser.
 
 **[Download ADV-emu 0.0.3 Beta](https://github.com/mdmarinato/adv-emu/releases/download/v0.0.3-beta/adv-emu-0.0.3-beta.zip)**
 
-[Release notes](https://github.com/mdmarinato/adv-emu/releases/tag/v0.0.3-beta) · [Windows setup](#run-little-seed-on-windows) · [Development plan](https://github.com/mdmarinato/littleseed/blob/main/PROJECT.md#adv-emu)
+[Run an ESP32-S3 binary](#run-an-esp32-s3-binary) · [Try a JavaScript module](#try-a-javascript-module) · [Release notes](https://github.com/mdmarinato/adv-emu/releases/tag/v0.0.3-beta)
 
-## Run a binary
+<a name="run-a-binary"></a>
 
-Install Python 3.12 or later and an Espressif QEMU build with the `esp32s3` machine. Extract ADV-emu and your firmware's flash profile, then start the service from the ADV-emu folder. [Espressif QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
+## Run an ESP32-S3 binary
+
+Start with the Little Seed 0.0.2 Beta [application binary](https://github.com/mdmarinato/littleseed/releases/download/v0.0.2-beta/little-seed-cardputer-adv.bin) and [matching flash profile](https://github.com/mdmarinato/littleseed/releases/download/v0.0.2-beta/flash-profile.zip). Install Python 3.12 or later and Espressif QEMU with the `esp32s3` machine. Linux was tested with QEMU 9.2.2. [QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
+
+Extract the ADV-emu ZIP and flash profile ZIP side by side. From the ADV-emu directory, run:
 
 ```sh
-python3 -m server.run --profile /path/to/flash-profile
+python3 -m server.run --profile ../flash-profile
 ```
 
-1. Open **http://127.0.0.1:3003/** and select **ESP32-S3 binary**.
-2. Choose **Application** for an app binary with its matching profile or **Full flash** for a merged image.
-3. Select the file and click **Run QEMU**. Use **Serial command** to interact with the firmware. The runner and firmware stay local.
+Open **http://127.0.0.1:3003/**, select **ESP32-S3 binary → Application**, upload the Little Seed binary and click **Run QEMU**. When the LCD shows **STOPPED**, use **Serial command** to play Little Seed. Its UART bridge supplies LCD status and audio.
 
-Pass `--qemu /path/to/qemu-system-xtensa` if the executable is outside your PATH. For a merged image, you can start the service without `--profile`. [Little Seed binary and flash profile](https://github.com/mdmarinato/littleseed/releases/tag/v0.0.2-beta)
+Pass `--qemu /path/to/qemu-system-xtensa` if QEMU is outside your PATH. Choose **Full flash** for a merged image, which can run without a flash profile.
 
-## Run Little Seed on Windows
+<a name="run-little-seed-on-windows"></a>
 
-Extract the ADV-emu ZIP and Little Seed flash profile ZIP side by side. In PowerShell, run the service from the ADV-emu folder with the Windows QEMU executable.
+See the [Windows walkthrough](https://github.com/mdmarinato/littleseed/blob/main/PROJECT.md#windows-setup-for-adv-emu) and the [build and verification guide](https://github.com/mdmarinato/littleseed/blob/main/PROJECT.md#build-and-verify-adv-emu).
 
-```powershell
-py -3 -m server.run --profile ..\flash-profile --qemu "C:\path\to\qemu-system-xtensa.exe"
-```
+<a name="javascript-modules"></a>
 
-Follow the same browser steps above. The beta was tested on Linux with Espressif QEMU 9.2.2. [Complete Windows walkthrough](https://github.com/mdmarinato/littleseed/blob/main/PROJECT.md#windows-setup-for-adv-emu)
+## Try a JavaScript module
 
-## JavaScript modules
-
-Select **JavaScript module**, choose an example and press **Run**. You can also load a `.js`, `.mjs`, or ZIP containing `main.js`. ZIP import also works offline. [Examples](firmware/examples/) · [M5 adapter](src/api/m5.js)
+From the ADV-emu directory, run `python3 -m server.run` and open **http://127.0.0.1:3003/**. Select **JavaScript module**, choose an example and click **Run**. You can also load a `.js`, `.mjs`, or ZIP containing `main.js`. This mode runs in the browser and works offline. [Examples](firmware/examples/) · [M5 adapter](src/api/m5.js)
 
 ## Attribution and use
 
