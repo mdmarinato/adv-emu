@@ -22,7 +22,7 @@ python3 -m server.run --profile ../flash-profile
 
 Open **http://127.0.0.1:3003/**, select **ESP32-S3 binary → Application**, upload the Little Seed binary and click **Run QEMU**. When the LCD shows **STOPPED**, use **Serial command** to play Little Seed. Its UART bridge supplies LCD status and audio.
 
-Pass `--qemu /path/to/qemu-system-xtensa` if QEMU is outside your PATH. Choose **Full flash** for a merged image, which can run without a flash profile.
+Pass `--qemu /path/to/qemu-system-xtensa` if QEMU is outside your PATH. Choose **Full flash** for a merged image. If your Little Seed release includes `little-seed-full-flash.bin`, open that file in this mode. You can start the server without `--profile`. [Little Seed releases](https://github.com/mdmarinato/littleseed/releases)
 
 <a name="run-little-seed-on-windows"></a>
 
