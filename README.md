@@ -23,12 +23,22 @@ To reproduce this check, download `Launcher-m5stack-cardputer.bin` from the offi
 
 SHA-256 `de1f3f285f9873e4cc083c6e11281e610acfed4049e9b8381b2c752a4dc4adee`
 
+Save a JSON report from the same runner without opening a browser.
+
+```sh
+python3 -m server.probe Launcher-m5stack-cardputer.bin --seconds 6 --uart-line help \
+  --expect-sha256 de1f3f285f9873e4cc083c6e11281e610acfed4049e9b8381b2c752a4dc4adee \
+  > launcher-probe.json
+```
+
+Use `--qemu` to select the build. For an application-only image, pass `--format app --profile /path/to/profile`. The report includes the image and profile hashes, QEMU version, observed ROM boots and assertions, UART write acceptance, LCD state and serial output. An accepted UART write confirms delivery to the QEMU serial input. A firmware response needs separate evidence.
+
 | Linux x86-64, Espressif QEMU 9.2.2 | Observed result |
 | --- | --- |
-| `esp_develop_9.2.2_20260417` | ROM loaded the bootloader. An assertion after the boot message triggered repeated resets. No menu was observed. |
-| `esp_develop_9.2.2_20261109` | The emulator reached application code. The session stayed running with boot messages on UART0. No Launcher menu, LCD frames or audio were observed. |
+| `esp_develop_9.2.2_20260417` | Eight ROM boots and seven guest assertions in a six-second sample. No menu was observed. |
+| `esp_develop_9.2.2_20261109` | One ROM boot and zero assertions in the same window. QEMU instruction tracing reached application code. No menu, LCD frames or audio were observed. |
 
-In Chromium with the November build, **Run QEMU** and **Stop** worked. The runner accepted `help` over UART0 without a guest reply. Up, Down, Enter, G0 and SIDE produced no menu interaction. The Launcher build uses USB Serial/JTAG for its console and the Cardputer build uses ST7789 display and TCA8418 keyboard drivers. A menu compatibility claim needs verified display and input with the official image. [Launcher board configuration](https://github.com/bmorcelli/Launcher/blob/3.0.0/boards/m5stack-cardputer/platformio.ini) · [QEMU November build](https://github.com/espressif/qemu/releases/tag/esp-develop-9.2.2-20261109)
+In Chromium with the November build, **Run QEMU** and **Stop** worked. The runner accepted `help` over UART0 without a guest reply. Up, Down, Enter, G0 and SIDE produced no menu interaction. The official build routes its console to USB Serial/JTAG. The November QEMU model returns zero on reads and ignores writes to that peripheral. The Cardputer build also drives the ST7789 display over SPI and the TCA8418 keyboard over I²C. To qualify menu support, verify a displayed menu, movement between items and selection with Enter using the official binary. [Launcher board configuration](https://github.com/bmorcelli/Launcher/blob/3.0.0/boards/m5stack-cardputer/platformio.ini) · [QEMU USB Serial/JTAG model](https://github.com/espressif/qemu/blob/esp-develop-9.2.2-20261109/hw/misc/esp32c3_jtag.c)
 
 <a name="javascript-modules"></a>
 

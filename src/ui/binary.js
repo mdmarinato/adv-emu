@@ -13,6 +13,7 @@ export function bindBinaryRunner(display, stopModule) {
   const connectButton = $('#connect-local');
   const runButton = $('#binary-run');
   let generation;
+  let romBoots;
   let cursor;
   let audio;
   let playAt = 0;
@@ -64,16 +65,28 @@ export function bindBinaryRunner(display, stopModule) {
       promptSeen = false;
       if (connected) display.clear();
     }
+    if (romBoots !== result.romBoots) {
+      romBoots = result.romBoots;
+      promptSeen = false;
+    }
     cursor = result.audioCursor;
+    const hadLcd = !!lcd;
     lcd = result.lcd;
     if (serial.textContent !== result.serial) {
       serial.textContent = result.serial;
       serial.scrollTop = serial.scrollHeight;
     }
-    state.textContent = result.running ? 'QEMU running' : result.exitCode === null ? 'Ready' : 'QEMU stopped';
+    const evidence = [];
+    if (result.romBoots > 1) evidence.push(`ROM boots: ${result.romBoots}`);
+    else if (result.romBoots === 1) evidence.push('ROM boot observed');
+    if (result.guestAssertions) evidence.push(`Guest assertions: ${result.guestAssertions}`);
+    if (result.bridgeDetected) evidence.push('UART bridge active');
+    const runtimeState = result.running ? 'QEMU running' : result.exitCode === null ? 'Ready' : 'QEMU stopped';
+    state.textContent = [runtimeState, ...evidence].join(' · ');
     $('#binary-stop').disabled = !result.running;
     command.disabled = serialInput.querySelector('button').disabled = !result.running;
     if (!connected) return;
+    if (!lcd && hadLcd) display.clear();
     if (lcd) {
       const prompt = lcd[0].match(/^> ([ -~]{1,255})$/);
       if (prompt && !promptSeen) {

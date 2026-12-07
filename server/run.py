@@ -38,6 +38,9 @@ class Session:
         self.audio = deque(maxlen=96)
         self.audio_cursor = 0
         self.generation = 0
+        self.rom_boots = 0
+        self.guest_assertions = 0
+        self.bridge_detected = False
 
     def start(self, data, kind):
         if not self.qemu:
@@ -71,6 +74,9 @@ class Session:
                 self.screen = None
                 self.audio.clear()
                 self.audio_cursor = 0
+                self.rom_boots = 0
+                self.guest_assertions = 0
+                self.bridge_detected = False
                 os.set_blocking(process.stdin.fileno(), False)
             threading.Thread(target=self.record, args=(process, directory), daemon=True).start()
 
@@ -103,7 +109,15 @@ class Session:
         del self.serial[:max(0, len(self.serial) - SERIAL_LIMIT)]
 
     def record_line(self, process, line):
+        if line.startswith(b"ESP-ROM:esp32s3-"):
+            self.rom_boots += 1
+            self.bridge_detected = False
+            self.screen = None
+            self.audio.clear()
+        elif line.lstrip().startswith(b"assert failed:"):
+            self.guest_assertions += 1
         if line.rstrip(b"\r") == b"ADVEMU READY 1":
+            self.bridge_detected = True
             self.screen = None
             self.audio.clear()
             self.append_serial(b"ADV-emu UART bridge detected.\n")
@@ -168,6 +182,9 @@ class Session:
                 "exitCode": code,
                 "serial": self.serial.decode("utf-8", errors="replace"),
                 "applicationProfile": self.profile is not None,
+                "romBoots": self.rom_boots,
+                "guestAssertions": self.guest_assertions,
+                "bridgeDetected": self.bridge_detected,
             }
 
 
