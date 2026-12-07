@@ -69,7 +69,7 @@ function frame() {
     for (const key of keyboard.pressedKeys()) {
       if (keyboard.wasPressed(key)) binary.key(key);
     }
-    if (buttons.wasPressed('G0')) binary.stopKick();
+    if (buttons.wasPressed('G0')) binary.stopBridgePlayback();
   }
   keyboard.update();
   buttons.update();
