@@ -1,4 +1,4 @@
-# ADV-emu for M5Stack Cardputer ADV
+# Web Emulator for M5Stack Cardputer ADV
 
 ADV-emu is a browser emulator for testing Cardputer ADV projects written as JavaScript modules. It puts the 240 × 135 display and 56-key keyboard on an interactive board image, alongside a firmware editor and serial console.
 
