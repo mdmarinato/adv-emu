@@ -8,8 +8,9 @@ import shutil
 import subprocess
 import time
 
+from server import qmp
 from server.flash import FLASH_SIZE, ImageError, Profile
-from server.run import Session
+from server.run import CONSOLE_PORTS, Session
 
 
 def observe(session, seconds):
@@ -26,9 +27,12 @@ def main():
     parser.add_argument("--format", choices=("flash", "app"), default="flash")
     parser.add_argument("--profile", type=Path, help="Matching application flash profile directory")
     parser.add_argument("--qemu", default="qemu-system-xtensa")
+    parser.add_argument("--console", choices=CONSOLE_PORTS, default="uart0",
+                        help="USB Serial/JTAG requires the ADV-emu QEMU patch")
+    parser.add_argument("--cardputer", action="store_true", help="Use the patched native cardputer profile")
     parser.add_argument("--seconds", type=int, default=6, choices=range(1, 61), metavar="1-60")
     parser.add_argument("--expect-sha256", help="Reject the image if it differs from this SHA-256")
-    parser.add_argument("--uart-line", help="Send one line to UART0 halfway through the observation")
+    parser.add_argument("--uart-line", help="Send one line to the guest console halfway through the observation")
     args = parser.parse_args()
     qemu = shutil.which(args.qemu)
     if not qemu:
@@ -53,7 +57,7 @@ def main():
         version = subprocess.check_output([qemu, "--version"], timeout=5, text=True).strip()
         if not version:
             raise ImageError("QEMU returned no version information.")
-        session = Session(qemu, profile)
+        session = Session(qemu, profile, args.console, args.cardputer)
         session.start(image, args.format)
         uart_write = None
         if line is None:
@@ -67,6 +71,9 @@ def main():
                 uart_write = {"acceptedByRunner": False, "error": str(error)}
             observe(session, args.seconds / 2)
         state = session.state()
+        panel_digest = None
+        if args.cardputer and state["running"]:
+            panel_digest = hashlib.sha256(session.monitor(qmp.panel_png)).hexdigest()
         print(json.dumps({
             "image": args.image.name,
             "sha256": digest,
@@ -76,6 +83,7 @@ def main():
                 "partitionsSha256": hashlib.sha256(profile.table).hexdigest(),
             },
             "qemu": version.splitlines()[0],
+            "consoleTransport": args.console,
             "observationSeconds": args.seconds,
             "qemuRunningAtEnd": state["running"],
             "exitCode": state["exitCode"],
@@ -83,8 +91,10 @@ def main():
             "guestAssertions": state["guestAssertions"],
             "bridgeDetected": state["bridgeDetected"],
             "lcd": state["lcd"],
+            "nativePanelSha256": panel_digest,
             "pcmBlocks": state["audioCursor"],
-            "uart0Write": uart_write,
+            "consoleWrite": uart_write,
+            "uart0Write": uart_write if args.console == "uart0" else None,
             "serialTail": state["serial"],
         }, indent=2))
     except (ImageError, OSError, subprocess.SubprocessError) as error:

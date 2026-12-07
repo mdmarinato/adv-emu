@@ -28,6 +28,6 @@ jobs:
           [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == true ]]
           name="adv-emu-${RELEASE_TAG#v}"
           git archive --format=zip --prefix="$name/" --output="$name.zip" HEAD \
-            README.md LICENSE index.html css src server firmware/examples assets docs/licenses
+            README.md LICENSE index.html css src server qemu firmware/examples assets docs/licenses
           sha256sum "$name.zip" > SHA256SUMS.txt
           gh release upload "$RELEASE_TAG" --clobber "$name.zip" SHA256SUMS.txt

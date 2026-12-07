@@ -1,0 +1,1368 @@
+diff --git a/hw/display/cardputer_st7789.c b/hw/display/cardputer_st7789.c
+new file mode 100644
+index 0000000..e800d48
+--- /dev/null
++++ b/hw/display/cardputer_st7789.c
+@@ -0,0 +1,178 @@
++/* Cardputer ADV ST7789 display. SPDX-License-Identifier: GPL-2.0-or-later */
++#include "qemu/osdep.h"
++#include "qemu/module.h"
++#include "hw/ssi/ssi.h"
++#include "ui/console.h"
++#include "ui/pixel_ops.h"
++
++#define TYPE_CARDPUTER_ST7789 "cardputer-st7789"
++OBJECT_DECLARE_SIMPLE_TYPE(CardputerSt7789, CARDPUTER_ST7789)
++
++enum { MEMORY_SIZE = 320, WIDTH = 240, HEIGHT = 135,
++       SWRESET = 0x01, DISPOFF = 0x28, DISPON = 0x29, CASET = 0x2a,
++       RASET = 0x2b, RAMWR = 0x2c, MADCTL = 0x36, RAMWRC = 0x3c };
++
++struct CardputerSt7789 {
++    SSIPeripheral parent;
++    QemuConsole *console;
++    uint16_t pixels[MEMORY_SIZE][MEMORY_SIZE];
++    unsigned x0, x1, y0, y1, x, y;
++    uint8_t cmd, count, args[4], madctl;
++    uint8_t pixel_high;
++    bool pixel_half, dc, enabled, dirty;
++};
++
++static void panel_reset(Object *obj, ResetType type)
++{
++    CardputerSt7789 *s = CARDPUTER_ST7789(obj);
++
++    memset(s->pixels, 0, sizeof(s->pixels));
++    s->x0 = s->y0 = s->x = s->y = 0;
++    s->x1 = s->y1 = MEMORY_SIZE - 1;
++    s->cmd = s->count = s->madctl = 0;
++    s->enabled = s->pixel_half = false;
++    s->dirty = true;
++}
++
++static uint32_t panel_transfer(SSIPeripheral *dev, uint32_t data)
++{
++    CardputerSt7789 *s = CARDPUTER_ST7789(dev);
++    uint8_t byte = data;
++
++    if (!s->dc) {
++        s->cmd = byte;
++        s->count = 0;
++        s->pixel_half = false;
++        switch (byte) {
++        case SWRESET: panel_reset(OBJECT(dev), RESET_TYPE_COLD); break;
++        case DISPON: s->enabled = s->dirty = true; break;
++        case DISPOFF: s->enabled = false; s->dirty = true; break;
++        case RAMWR: s->x = s->x0; s->y = s->y0; break;
++        }
++        return 0;
++    }
++    switch (s->cmd) {
++    case CASET:
++    case RASET:
++        if (s->count < sizeof(s->args)) {
++            s->args[s->count++] = byte;
++            if (s->count == sizeof(s->args)) {
++                unsigned first = ((unsigned)s->args[0] << 8) | s->args[1];
++                unsigned last = ((unsigned)s->args[2] << 8) | s->args[3];
++
++                if (s->cmd == CASET) {
++                    s->x0 = first;
++                    s->x1 = last;
++                } else {
++                    s->y0 = first;
++                    s->y1 = last;
++                }
++            }
++        }
++        break;
++    case MADCTL:
++        s->madctl = byte;
++        s->dirty = true;
++        break;
++    case RAMWR:
++    case RAMWRC:
++        if (!s->pixel_half) {
++            s->pixel_high = byte;
++        } else {
++            if (s->x < MEMORY_SIZE && s->y < MEMORY_SIZE) {
++                s->pixels[s->y][s->x] = ((unsigned)s->pixel_high << 8) | byte;
++                s->dirty = true;
++            }
++            if (++s->x > s->x1) {
++                s->x = s->x0;
++                if (++s->y > s->y1) {
++                    s->y = s->y0;
++                }
++            }
++        }
++        s->pixel_half = !s->pixel_half;
++        break;
++    }
++    return 0;
++}
++
++static void panel_dc(void *opaque, int pin, int level)
++{
++    CardputerSt7789 *s = opaque;
++
++    s->dc = level;
++}
++
++static void panel_reset_pin(void *opaque, int pin, int level)
++{
++    if (!level) {
++        panel_reset(OBJECT(opaque), RESET_TYPE_COLD);
++    }
++}
++
++static void panel_update(void *opaque)
++{
++    CardputerSt7789 *s = opaque;
++    DisplaySurface *surface = qemu_console_surface(s->console);
++    bool landscape = s->madctl & BIT(5);
++    unsigned x_offset = landscape ? 40 : 52;
++    unsigned y_offset = landscape ? 52 : 40;
++
++    if (!s->dirty) {
++        return;
++    }
++    for (unsigned y = 0; y < HEIGHT; y++) {
++        uint32_t *output = (uint32_t *)(surface_data(surface) +
++                                      y * surface_stride(surface));
++        for (unsigned x = 0; x < WIDTH; x++) {
++            unsigned col = (landscape ? x : y) + x_offset;
++            unsigned row = (landscape ? y : x) + y_offset;
++            uint16_t pixel = s->enabled ? s->pixels[row][col] : 0;
++            unsigned r = (pixel >> 11) * 255 / 31;
++            unsigned g = ((pixel >> 5) & 63) * 255 / 63;
++            unsigned b = (pixel & 31) * 255 / 31;
++
++            output[x] = (s->madctl & BIT(3)) ? rgb_to_pixel32(b, g, r) :
++                                               rgb_to_pixel32(r, g, b);
++        }
++    }
++    s->dirty = false;
++    dpy_gfx_update(s->console, 0, 0, WIDTH, HEIGHT);
++}
++
++static const GraphicHwOps panel_ops = {
++    .gfx_update = panel_update,
++};
++
++static void panel_realize(SSIPeripheral *dev, Error **errp)
++{
++    CardputerSt7789 *s = CARDPUTER_ST7789(dev);
++
++    s->console = graphic_console_init(DEVICE(dev), 0, &panel_ops, s);
++    qemu_console_resize(s->console, WIDTH, HEIGHT);
++    qdev_init_gpio_in_named(DEVICE(dev), panel_dc, "dc", 1);
++    qdev_init_gpio_in_named(DEVICE(dev), panel_reset_pin, "reset", 1);
++}
++
++static void panel_class_init(ObjectClass *klass, void *data)
++{
++    SSIPeripheralClass *sc = SSI_PERIPHERAL_CLASS(klass);
++
++    sc->realize = panel_realize;
++    sc->transfer = panel_transfer;
++    sc->cs_polarity = SSI_CS_LOW;
++    RESETTABLE_CLASS(klass)->phases.hold = panel_reset;
++}
++
++static const TypeInfo panel_type = {
++    .name = TYPE_CARDPUTER_ST7789,
++    .parent = TYPE_SSI_PERIPHERAL,
++    .instance_size = sizeof(CardputerSt7789),
++    .class_init = panel_class_init,
++};
++
++static void panel_register(void)
++{
++    type_register_static(&panel_type);
++}
++type_init(panel_register);
+diff --git a/hw/display/meson.build b/hw/display/meson.build
+index 36a9ace..374e655 100644
+--- a/hw/display/meson.build
++++ b/hw/display/meson.build
+@@ -144,3 +144,4 @@ endif
+ system_ss.add(when: 'CONFIG_OMAP', if_true: files('omap_lcdc.c'))
+ 
+ modules += { 'hw-display': hw_display_modules }
++system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('cardputer_st7789.c'))
+diff --git a/hw/gpio/esp32_gpio.c b/hw/gpio/esp32_gpio.c
+index 5e25782..a2b562d 100644
+--- a/hw/gpio/esp32_gpio.c
++++ b/hw/gpio/esp32_gpio.c
+@@ -19,13 +19,66 @@
+ #include "hw/qdev-properties.h"
+ #include "hw/gpio/esp32_gpio.h"
+ 
++#define S3_GPIO_IN         0x3c
++#define S3_GPIO_STATUS     0x44
++#define S3_GPIO_STATUS_SET 0x48
++#define S3_GPIO_STATUS_CLR 0x4c
++#define S3_GPIO_CPU_INT    0x5c
++#define S3_GPIO_PIN0       0x74
++
++static void esp32_gpio_input(void *opaque, int pin, int level)
++{
++    Esp32GpioState *s = opaque;
++    uint32_t mask = BIT(pin);
++    bool was_high = (s->external_level & mask) != 0;
++    unsigned edge = (s->pin_conf[pin] >> 7) & 7;
++
++    s->external_mask |= mask;
++    if (level) {
++        s->external_level |= mask;
++    } else {
++        s->external_level &= ~mask;
++    }
++    if (was_high != !!level && (s->pin_conf[pin] & (0x1f << 13)) &&
++        (edge == 3 || (edge == 1 && level) || (edge == 2 && !level))) {
++        s->int_status |= mask;
++        qemu_set_irq(s->irq, 1);
++    }
++}
+ 
++static void esp32s3_gpio_output_high(Esp32GpioState *s, uint32_t value)
++{
++    uint32_t changed = s->gpio_out_high ^ value;
+ 
++    s->gpio_out_high = value;
++    for (unsigned pin = 0; pin < ARRAY_SIZE(s->output_high); pin++) {
++        if (changed & BIT(pin)) {
++            qemu_set_irq(s->output_high[pin], (value & BIT(pin)) != 0);
++        }
++    }
++}
+ static uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+     Esp32GpioState *s = ESP32_GPIO(opaque);
+     uint64_t r = 0;
+ 
++    if (s->esp32s3) {
++        if (addr >= S3_GPIO_PIN0 && addr < S3_GPIO_PIN0 + sizeof(s->pin_conf)) {
++            return s->pin_conf[(addr - S3_GPIO_PIN0) >> 2];
++        }
++        if (addr == S3_GPIO_STATUS || addr == S3_GPIO_CPU_INT) {
++            return s->int_status;
++        }
++        if (addr == S3_GPIO_IN) {
++            return (s->gpio_out & s->gpio_enable) |
++                   ((s->external_level | (s->gpio_pullup & ~s->external_mask)) &
++                    ~s->gpio_enable);
++        }
++        if (addr == 0x10) {
++            return s->gpio_out_high;
++        }
++    }
++
+     if (addr == s->strap_offset) {
+         r = s->strap_mode;
+     } else if (s->out_off && addr == s->out_off) {
+@@ -46,6 +99,26 @@ static void esp32_gpio_write(void *opaque, hwaddr addr,
+ {
+     Esp32GpioState *s = ESP32_GPIO(opaque);
+ 
++    if (s->esp32s3) {
++        if (addr >= S3_GPIO_PIN0 && addr < S3_GPIO_PIN0 + sizeof(s->pin_conf)) {
++            s->pin_conf[(addr - S3_GPIO_PIN0) >> 2] = value;
++            return;
++        }
++        switch (addr) {
++        case S3_GPIO_STATUS_SET:
++            s->int_status |= value;
++            qemu_set_irq(s->irq, s->int_status != 0);
++            return;
++        case S3_GPIO_STATUS_CLR:
++            s->int_status &= ~value;
++            qemu_set_irq(s->irq, s->int_status != 0);
++            return;
++        case 0x10: esp32s3_gpio_output_high(s, value); return;
++        case 0x14: esp32s3_gpio_output_high(s, s->gpio_out_high | value); return;
++        case 0x18: esp32s3_gpio_output_high(s, s->gpio_out_high & ~value); return;
++        }
++    }
++
+     if (s->out_off && addr == s->out_off) {
+         s->gpio_out = (uint32_t)value;
+     } else if (s->out_w1ts_off && addr == s->out_w1ts_off) {
+@@ -84,6 +157,9 @@ static void esp32_iomux_write(void *opaque, hwaddr addr,
+     int pin = addr / 4;
+     if (pin < s->num_gpios) {
+         s->iomux_regs[pin] = (uint32_t)value;
++        if (pin >= 32) {
++            return;
++        }
+         if (value & (1 << ESP_IOMUX_FUN_PU_BIT)) {
+             s->gpio_pullup |= (1u << pin);
+         } else {
+@@ -100,6 +176,14 @@ static const MemoryRegionOps iomux_ops = {
+ 
+ static void esp32_gpio_reset_hold(Object *obj, ResetType type)
+ {
++    Esp32GpioState *s = ESP32_GPIO(obj);
++
++    if (s->esp32s3) {
++        s->int_status = 0;
++        esp32s3_gpio_output_high(s, 0);
++        memset(s->pin_conf, 0, sizeof(s->pin_conf));
++        qemu_set_irq(s->irq, 0);
++    }
+ }
+ 
+ static void esp32_gpio_realize(DeviceState *dev, Error **errp)
+@@ -124,6 +208,9 @@ static void esp32_gpio_init(Object *obj)
+     sysbus_init_mmio(sbd, &s->iomux);
+ 
+     sysbus_init_irq(sbd, &s->irq);
++    qdev_init_gpio_in_named(DEVICE(obj), esp32_gpio_input, "pin", 32);
++    qdev_init_gpio_out_named(DEVICE(obj), s->output_high, "high-pin",
++                            ARRAY_SIZE(s->output_high));
+ }
+ 
+ static Property esp32_gpio_properties[] = {
+diff --git a/hw/gpio/esp32s3_gpio.c b/hw/gpio/esp32s3_gpio.c
+index 0a0e477..dcac626 100644
+--- a/hw/gpio/esp32s3_gpio.c
++++ b/hw/gpio/esp32s3_gpio.c
+@@ -22,6 +22,16 @@
+ 
+ static void esp32s3_gpio_init(Object *obj)
+ {
++    Esp32GpioState *s = ESP32_GPIO(obj);
++
++    s->esp32s3 = true;
++    s->out_off = 0x04;
++    s->out_w1ts_off = 0x08;
++    s->out_w1tc_off = 0x0c;
++    s->enable_off = 0x20;
++    s->enable_w1ts_off = 0x24;
++    s->enable_w1tc_off = 0x28;
++    s->num_gpios = 32;
+     /* Set the default value for the property */
+     object_property_set_int(obj, "strap_mode", ESP32S3_STRAP_MODE_FLASH_BOOT, &error_fatal);
+ }
+diff --git a/hw/i2c/cardputer_tca8418.c b/hw/i2c/cardputer_tca8418.c
+new file mode 100644
+index 0000000..3ba8d78
+--- /dev/null
++++ b/hw/i2c/cardputer_tca8418.c
+@@ -0,0 +1,203 @@
++/* Cardputer ADV TCA8418 keypad controller. SPDX-License-Identifier: GPL-2.0-or-later */
++#include "qemu/osdep.h"
++#include "qemu/fifo8.h"
++#include "qemu/module.h"
++#include "hw/i2c/i2c.h"
++#include "hw/irq.h"
++#include "ui/input.h"
++
++#define TYPE_CARDPUTER_TCA8418 "cardputer-tca8418"
++OBJECT_DECLARE_SIMPLE_TYPE(CardputerTca8418, CARDPUTER_TCA8418)
++
++enum { CFG = 1, INT_STATUS = 2, KEY_COUNT = 3, KEY_EVENT = 4,
++       KEY_INTERRUPT = BIT(0), FIFO_LEN = 10 };
++
++struct CardputerTca8418 {
++    I2CSlave parent;
++    qemu_irq irq;
++    qemu_irq shoulder;
++    QemuInputHandlerState *input;
++    Fifo8 events;
++    uint8_t regs[0x30];
++    uint8_t address;
++    bool address_pending;
++};
++
++static void keypad_irq(CardputerTca8418 *s)
++{
++    qemu_set_irq(s->irq, !(s->regs[CFG] & s->regs[INT_STATUS] & KEY_INTERRUPT));
++}
++
++static int keypad_event(I2CSlave *dev, enum i2c_event event)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(dev);
++
++    if (event == I2C_START_SEND) {
++        s->address_pending = true;
++    }
++    return 0;
++}
++
++static int keypad_send(I2CSlave *dev, uint8_t value)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(dev);
++
++    if (s->address_pending) {
++        s->address_pending = false;
++        s->address = value;
++    } else if (s->address == INT_STATUS) {
++        s->regs[INT_STATUS] &= ~value;
++        s->address++;
++        keypad_irq(s);
++    } else if (s->address < sizeof(s->regs)) {
++        s->regs[s->address++] = value;
++        keypad_irq(s);
++    }
++    return 0;
++}
++
++static uint8_t keypad_recv(I2CSlave *dev)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(dev);
++    uint8_t reg = s->address++;
++
++    switch (reg) {
++    case KEY_COUNT:
++        return fifo8_num_used(&s->events);
++    case KEY_EVENT:
++        return fifo8_is_empty(&s->events) ? 0 : fifo8_pop(&s->events);
++    default:
++        return reg < sizeof(s->regs) ? s->regs[reg] : 0;
++    }
++}
++
++static void keypad_input(DeviceState *dev, QemuConsole *src, InputEvent *event)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(dev);
++    InputKeyEvent *key = event->u.key.data;
++    int code = qemu_input_key_value_to_qcode(key->key);
++    static const QKeyCode matrix[4][14] = {
++        { Q_KEY_CODE_GRAVE_ACCENT, Q_KEY_CODE_1, Q_KEY_CODE_2, Q_KEY_CODE_3,
++          Q_KEY_CODE_4, Q_KEY_CODE_5, Q_KEY_CODE_6, Q_KEY_CODE_7, Q_KEY_CODE_8,
++          Q_KEY_CODE_9, Q_KEY_CODE_0, Q_KEY_CODE_MINUS, Q_KEY_CODE_EQUAL,
++          Q_KEY_CODE_BACKSPACE },
++        { Q_KEY_CODE_TAB, Q_KEY_CODE_Q, Q_KEY_CODE_W, Q_KEY_CODE_E, Q_KEY_CODE_R,
++          Q_KEY_CODE_T, Q_KEY_CODE_Y, Q_KEY_CODE_U, Q_KEY_CODE_I, Q_KEY_CODE_O,
++          Q_KEY_CODE_P, Q_KEY_CODE_BRACKET_LEFT, Q_KEY_CODE_BRACKET_RIGHT,
++          Q_KEY_CODE_BACKSLASH },
++        { Q_KEY_CODE_MENU, Q_KEY_CODE_SHIFT, Q_KEY_CODE_A, Q_KEY_CODE_S,
++          Q_KEY_CODE_D, Q_KEY_CODE_F, Q_KEY_CODE_G, Q_KEY_CODE_H, Q_KEY_CODE_J,
++          Q_KEY_CODE_K, Q_KEY_CODE_L, Q_KEY_CODE_SEMICOLON, Q_KEY_CODE_APOSTROPHE,
++          Q_KEY_CODE_RET },
++        { Q_KEY_CODE_CTRL, Q_KEY_CODE_ALT_R, Q_KEY_CODE_ALT, Q_KEY_CODE_Z,
++          Q_KEY_CODE_X, Q_KEY_CODE_C, Q_KEY_CODE_V, Q_KEY_CODE_B, Q_KEY_CODE_N,
++          Q_KEY_CODE_M, Q_KEY_CODE_COMMA, Q_KEY_CODE_DOT, Q_KEY_CODE_SLASH,
++          Q_KEY_CODE_SPC },
++    };
++
++    switch (code) {
++    case Q_KEY_CODE_F1:
++        qemu_set_irq(s->shoulder, !key->down);
++        return;
++    case Q_KEY_CODE_ESC: code = Q_KEY_CODE_BACKSPACE; break;
++    case Q_KEY_CODE_UP: code = Q_KEY_CODE_SEMICOLON; break;
++    case Q_KEY_CODE_DOWN: code = Q_KEY_CODE_DOT; break;
++    case Q_KEY_CODE_LEFT: code = Q_KEY_CODE_COMMA; break;
++    case Q_KEY_CODE_RIGHT: code = Q_KEY_CODE_SLASH; break;
++    }
++
++    if (fifo8_is_full(&s->events)) {
++        s->regs[INT_STATUS] |= BIT(3);
++        return;
++    }
++    for (unsigned row = 0; row < 4; row++) {
++        for (unsigned col = 0; col < 14; col++) {
++            if (code == matrix[row][col]) {
++                unsigned raw = 10 * (col / 2) + 4 * (col % 2) + row + 1;
++
++                fifo8_push(&s->events, raw | (key->down ? 0x80 : 0));
++                s->regs[INT_STATUS] |= KEY_INTERRUPT;
++                keypad_irq(s);
++                return;
++            }
++        }
++    }
++}
++
++static const QemuInputHandler input_handler = {
++    .name = "Cardputer ADV keypad",
++    .mask = INPUT_EVENT_MASK_KEY,
++    .event = keypad_input,
++};
++
++static void keypad_realize(DeviceState *dev, Error **errp)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(dev);
++
++    s->input = qemu_input_handler_register(dev, &input_handler);
++    qemu_input_handler_activate(s->input);
++}
++
++static void keypad_unrealize(DeviceState *dev)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(dev);
++
++    qemu_input_handler_unregister(s->input);
++}
++
++static void keypad_reset(Object *obj, ResetType type)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(obj);
++
++    fifo8_reset(&s->events);
++    memset(s->regs, 0, sizeof(s->regs));
++    s->address = 0;
++    s->address_pending = false;
++    keypad_irq(s);
++    qemu_set_irq(s->shoulder, 1);
++}
++
++static void keypad_init(Object *obj)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(obj);
++
++    fifo8_create(&s->events, FIFO_LEN);
++    qdev_init_gpio_out(DEVICE(obj), &s->irq, 1);
++    qdev_init_gpio_out_named(DEVICE(obj), &s->shoulder, "shoulder", 1);
++}
++
++static void keypad_finalize(Object *obj)
++{
++    CardputerTca8418 *s = CARDPUTER_TCA8418(obj);
++
++    fifo8_destroy(&s->events);
++}
++
++static void keypad_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    I2CSlaveClass *ic = I2C_SLAVE_CLASS(klass);
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++
++    dc->realize = keypad_realize;
++    dc->unrealize = keypad_unrealize;
++    ic->event = keypad_event;
++    ic->send = keypad_send;
++    ic->recv = keypad_recv;
++    rc->phases.hold = keypad_reset;
++}
++
++static const TypeInfo keypad_type = {
++    .name = TYPE_CARDPUTER_TCA8418,
++    .parent = TYPE_I2C_SLAVE,
++    .instance_size = sizeof(CardputerTca8418),
++    .instance_init = keypad_init,
++    .instance_finalize = keypad_finalize,
++    .class_init = keypad_class_init,
++};
++
++static void keypad_register(void)
++{
++    type_register_static(&keypad_type);
++}
++type_init(keypad_register);
+diff --git a/hw/i2c/esp32_i2c.c b/hw/i2c/esp32_i2c.c
+index 5f4022f..727023e 100644
+--- a/hw/i2c/esp32_i2c.c
++++ b/hw/i2c/esp32_i2c.c
+@@ -14,11 +14,15 @@ static void esp32_i2c_reset_hold(Object *obj, ResetType type)
+ 
+     fifo8_reset(&s->rx_fifo);
+     fifo8_reset(&s->tx_fifo);
++    if (s->trans_ongoing) {
++        i2c_end_transfer(s->bus);
++    }
+     s->trans_ongoing = false;
+     s->ctr_reg = 0;
+     s->timeout_reg = 0;
+     s->int_ena_reg = 0;
+     s->int_raw_reg = 0;
++    esp32_i2c_update_irq(s);
+     s->sda_hold_reg = 0;
+     s->sda_sample_reg = 0;
+     s->high_period_reg = 0;
+@@ -175,16 +179,31 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
+ static void esp32_i2c_do_transaction(Esp32I2CState * s)
+ {
+     bool stop_or_end = false;
+-    for (int i_cmd = 0; i_cmd < ESP32_I2C_CMD_COUNT && !stop_or_end; ++i_cmd) {
++    unsigned cmd_count = s->esp32s3 ? 8 : ESP32_I2C_CMD_COUNT;
++    for (unsigned i_cmd = 0; i_cmd < cmd_count && !stop_or_end; ++i_cmd) {
+         uint32_t cmd = s->cmd_reg[i_cmd];
+         char opcode = FIELD_EX32(cmd, I2C_CMD, OPCODE);
++        if (s->esp32s3) {
++            switch (opcode) {
++            case 2: opcode = I2C_OPCODE_STOP; break;
++            case 3: opcode = I2C_OPCODE_READ; break;
++            case 6: opcode = I2C_OPCODE_RSTART; break;
++            }
++        }
+         switch (opcode) {
+             case I2C_OPCODE_RSTART:
+-                i2c_end_transfer(s->bus);
++                if (!s->esp32s3) {
++                    i2c_end_transfer(s->bus);
++                }
+                 s->trans_ongoing = false;
+                 break;
+             case I2C_OPCODE_WRITE: {
+                 size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
++                if (!length || fifo8_num_used(&s->tx_fifo) < length) {
++                    s->int_raw_reg |= R_I2C_INT_RAW_ACK_ERR_MASK;
++                    stop_or_end = true;
++                    break;
++                }
+                 if (!s->trans_ongoing) {
+                     s->trans_ongoing = true;
+                     uint8_t data = fifo8_pop(&s->tx_fifo);
+@@ -219,6 +238,9 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
+                         fifo8_push(&s->rx_fifo, data);
+                     }
+                 }
++                if (s->esp32s3 && FIELD_EX32(cmd, I2C_CMD, ACK_VAL)) {
++                    i2c_nack(s->bus);
++                }
+                 break;
+             }
+             case I2C_OPCODE_STOP:
+@@ -232,7 +254,7 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
+                 stop_or_end = true;
+                 break;
+             default:
+-                error_report("esp32_i2c: Invalid command %d opcode %d", i_cmd, opcode);
++                error_report("esp32_i2c: Invalid command %u opcode %d", i_cmd, opcode);
+                 break;
+         }
+         s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
+@@ -275,9 +297,21 @@ static const TypeInfo esp32_i2c_type_info = {
+     .class_init = esp32_i2c_class_init,
+ };
+ 
++static void esp32s3_i2c_init(Object *obj)
++{
++    Esp32_I2C(obj)->esp32s3 = true;
++}
++
++static const TypeInfo esp32s3_i2c_type_info = {
++    .name = TYPE_ESP32S3_I2C,
++    .parent = TYPE_ESP32_I2C,
++    .instance_init = esp32s3_i2c_init,
++};
++
+ static void esp32_i2c_register_types(void)
+ {
+     type_register_static(&esp32_i2c_type_info);
++    type_register_static(&esp32s3_i2c_type_info);
+ }
+ 
+ type_init(esp32_i2c_register_types)
+diff --git a/hw/i2c/meson.build b/hw/i2c/meson.build
+index e72dca0..209335a 100644
+--- a/hw/i2c/meson.build
++++ b/hw/i2c/meson.build
+@@ -16,7 +16,7 @@ i2c_ss.add(when: 'CONFIG_ARM_SBCON_I2C', if_true: files('arm_sbcon_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_OMAP', if_true: files('omap_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_PPC4XX', if_true: files('ppc4xx_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_XTENSA_ESP32', if_true: files('esp32_i2c.c'))
+-i2c_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_i2c.c'))
++i2c_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_i2c.c', 'cardputer_tca8418.c'))
+ i2c_ss.add(when: 'CONFIG_PCA954X', if_true: files('i2c_mux_pca954x.c'))
+ i2c_ss.add(when: 'CONFIG_PMBUS', if_true: files('pmbus_device.c'))
+ i2c_ss.add(when: 'CONFIG_BCM2835_I2C', if_true: files('bcm2835_i2c.c'))
+diff --git a/hw/misc/esp32c3_jtag.c b/hw/misc/esp32c3_jtag.c
+index 82ee697..2e7bbdd 100644
+--- a/hw/misc/esp32c3_jtag.c
++++ b/hw/misc/esp32c3_jtag.c
+@@ -8,43 +8,189 @@
+  * (at your option) any later version.
+  */
+ #include "qemu/osdep.h"
+-#include "qemu/log.h"
+ #include "qemu/module.h"
+-#include "qemu/error-report.h"
+-#include "hw/hw.h"
++#include "hw/irq.h"
++#include "hw/qdev-properties.h"
++#include "hw/qdev-properties-system.h"
+ #include "hw/sysbus.h"
+ #include "hw/misc/esp32c3_jtag.h"
+ 
++enum {
++    EP1 = 0x00, EP1_CONF = 0x04, INT_RAW = 0x08, INT_ST = 0x0c,
++    INT_ENA = 0x10, INT_CLR = 0x14, CONF0 = 0x18, FRAME_NUM = 0x24,
++    EP1_FLUSH = BIT(0), EP1_TX_FREE = BIT(1), EP1_RX_DATA = BIT(2),
++    INT_SOF = BIT(1), INT_RX = BIT(2), INT_TX = BIT(3),
++    PAD_ENABLE = BIT(14), DP_PULLUP = BIT(9), PACKET_SIZE = 64,
++};
++
++static void jtag_update_irq(ESP32C3UsbJtagState *s)
++{
++    qemu_set_irq(s->irq, (s->int_raw & s->int_ena) != 0);
++}
++
++static void jtag_sof(void *opaque)
++{
++    ESP32C3UsbJtagState *s = opaque;
++
++    if (qemu_chr_fe_backend_open(&s->chr) && (s->conf0 & PAD_ENABLE)) {
++        s->int_raw |= INT_SOF;
++        jtag_update_irq(s);
++    }
++    timer_mod(&s->sof_timer, qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + 1);
++}
++
++static int jtag_can_receive(void *opaque)
++{
++    ESP32C3UsbJtagState *s = opaque;
++
++    return (s->conf0 & PAD_ENABLE) ? fifo8_num_free(&s->rx) : 0;
++}
++
++static void jtag_receive(void *opaque, const uint8_t *data, int size)
++{
++    ESP32C3UsbJtagState *s = opaque;
++
++    if (size > 0) {
++        fifo8_push_all(&s->rx, data, size);
++        s->int_raw |= INT_RX;
++        jtag_update_irq(s);
++    }
++}
++
++static gboolean jtag_transmit(void *unused, GIOCondition cond, void *opaque)
++{
++    ESP32C3UsbJtagState *s = opaque;
++    uint8_t packet[PACKET_SIZE];
++
++    s->tx_watch = 0;
++    while (!fifo8_is_empty(&s->tx) && qemu_chr_fe_backend_open(&s->chr)) {
++        unsigned len = fifo8_peek_buf(&s->tx, packet, fifo8_num_used(&s->tx));
++        int written = qemu_chr_fe_write(&s->chr, packet, len);
++
++        if (written <= 0) {
++            s->tx_watch = qemu_chr_fe_add_watch(&s->chr, G_IO_OUT | G_IO_HUP,
++                                                jtag_transmit, s);
++            if (s->tx_watch) {
++                return G_SOURCE_REMOVE;
++            }
++            break;
++        }
++        fifo8_drop(&s->tx, written);
++    }
++    fifo8_reset(&s->tx);
++    s->tx_flushing = false;
++    s->int_raw |= INT_TX;
++    jtag_update_irq(s);
++    return G_SOURCE_REMOVE;
++}
+ 
+ static uint64_t esp32c3_jtag_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+     ESP32C3UsbJtagState *s = ESP32C3_JTAG(opaque);
+-    (void) s;
++
++    if (!qemu_chr_fe_backend_connected(&s->chr)) {
++        return 0;
++    }
++    switch (addr) {
++    case EP1:
++        if (!fifo8_is_empty(&s->rx)) {
++            uint8_t byte = fifo8_pop(&s->rx);
++
++            qemu_chr_fe_accept_input(&s->chr);
++            return byte;
++        }
++        break;
++    case EP1_CONF:
++        return ((!s->tx_flushing && !fifo8_is_full(&s->tx)) ? EP1_TX_FREE : 0) |
++               (!fifo8_is_empty(&s->rx) ? EP1_RX_DATA : 0);
++    case INT_RAW:
++        return s->int_raw;
++    case INT_ST:
++        return s->int_raw & s->int_ena;
++    case INT_ENA:
++        return s->int_ena;
++    case CONF0:
++        return s->conf0;
++    case FRAME_NUM:
++        if (qemu_chr_fe_backend_open(&s->chr) && (s->conf0 & PAD_ENABLE)) {
++            return qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) & 0x7ff;
++        }
++        break;
++    default:
++        break;
++    }
+     return 0;
+ }
+ 
+-static void esp32c3_jtag_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size)
++static void esp32c3_jtag_write(void *opaque, hwaddr addr, uint64_t value,
++                               unsigned int size)
+ {
+     ESP32C3UsbJtagState *s = ESP32C3_JTAG(opaque);
+-    (void) s;
++
++    if (!qemu_chr_fe_backend_connected(&s->chr)) {
++        return;
++    }
++    switch (addr) {
++    case EP1:
++        if (!s->tx_flushing && !fifo8_is_full(&s->tx)) {
++            fifo8_push(&s->tx, value & 0xff);
++        }
++        break;
++    case EP1_CONF:
++        if ((value & EP1_FLUSH) && !s->tx_flushing) {
++            s->tx_flushing = true;
++            jtag_transmit(NULL, G_IO_OUT, s);
++        }
++        break;
++    case INT_ENA:
++        s->int_ena = value;
++        jtag_update_irq(s);
++        break;
++    case INT_CLR:
++        s->int_raw &= ~value;
++        jtag_update_irq(s);
++        break;
++    case CONF0:
++        s->conf0 = value;
++        qemu_chr_fe_accept_input(&s->chr);
++        break;
++    default:
++        break;
++    }
+ }
+ 
+ static const MemoryRegionOps esp32c3_jtag_ops = {
+-    .read =  esp32c3_jtag_read,
++    .read = esp32c3_jtag_read,
+     .write = esp32c3_jtag_write,
+     .endianness = DEVICE_LITTLE_ENDIAN,
+ };
+ 
+ static void esp32c3_jtag_reset_hold(Object *obj, ResetType type)
+ {
+-    (void) obj;
+-    (void) type;
++    ESP32C3UsbJtagState *s = ESP32C3_JTAG(obj);
++
++    fifo8_reset(&s->rx);
++    fifo8_reset(&s->tx);
++    if (s->tx_watch) {
++        g_source_remove(s->tx_watch);
++        s->tx_watch = 0;
++    }
++    s->tx_flushing = false;
++    s->conf0 = PAD_ENABLE | DP_PULLUP;
++    s->int_ena = 0;
++    s->int_raw = INT_TX;
++    jtag_update_irq(s);
++    if (qemu_chr_fe_backend_connected(&s->chr)) {
++        timer_mod(&s->sof_timer, qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + 1);
++    }
+ }
+ 
+ static void esp32c3_jtag_realize(DeviceState *dev, Error **errp)
+ {
+-    (void) dev;
+-    (void) errp;
++    ESP32C3UsbJtagState *s = ESP32C3_JTAG(dev);
++
++    qemu_chr_fe_set_handlers(&s->chr, jtag_can_receive,
++                            jtag_receive, NULL, NULL, s, NULL, true);
+ }
+ 
+ static void esp32c3_jtag_init(Object *obj)
+@@ -55,8 +201,29 @@ static void esp32c3_jtag_init(Object *obj)
+     memory_region_init_io(&s->iomem, obj, &esp32c3_jtag_ops, s,
+                           TYPE_ESP32C3_JTAG, ESP32C3_JTAG_REGS_SIZE);
+     sysbus_init_mmio(sbd, &s->iomem);
++    sysbus_init_irq(sbd, &s->irq);
++    fifo8_create(&s->rx, PACKET_SIZE);
++    fifo8_create(&s->tx, PACKET_SIZE);
++    timer_init_ms(&s->sof_timer, QEMU_CLOCK_VIRTUAL, jtag_sof, s);
++}
++
++static void esp32c3_jtag_finalize(Object *obj)
++{
++    ESP32C3UsbJtagState *s = ESP32C3_JTAG(obj);
++
++    timer_del(&s->sof_timer);
++    if (s->tx_watch) {
++        g_source_remove(s->tx_watch);
++    }
++    fifo8_destroy(&s->rx);
++    fifo8_destroy(&s->tx);
+ }
+ 
++static Property esp32c3_jtag_properties[] = {
++    DEFINE_PROP_CHR("chardev", ESP32C3UsbJtagState, chr),
++    DEFINE_PROP_END_OF_LIST(),
++};
++
+ static void esp32c3_jtag_class_init(ObjectClass *klass, void *data)
+ {
+     DeviceClass *dc = DEVICE_CLASS(klass);
+@@ -64,6 +231,7 @@ static void esp32c3_jtag_class_init(ObjectClass *klass, void *data)
+ 
+     rc->phases.hold = esp32c3_jtag_reset_hold;
+     dc->realize = esp32c3_jtag_realize;
++    device_class_set_props(dc, esp32c3_jtag_properties);
+ }
+ 
+ static const TypeInfo esp32c3_jtag_info = {
+@@ -71,7 +239,8 @@ static const TypeInfo esp32c3_jtag_info = {
+     .parent = TYPE_SYS_BUS_DEVICE,
+     .instance_size = sizeof(ESP32C3UsbJtagState),
+     .instance_init = esp32c3_jtag_init,
+-    .class_init = esp32c3_jtag_class_init
++    .instance_finalize = esp32c3_jtag_finalize,
++    .class_init = esp32c3_jtag_class_init,
+ };
+ 
+ static void esp32c3_jtag_types(void)
+diff --git a/hw/misc/esp32s3_saradc.c b/hw/misc/esp32s3_saradc.c
+new file mode 100644
+index 0000000..c3184e6
+--- /dev/null
++++ b/hw/misc/esp32s3_saradc.c
+@@ -0,0 +1,93 @@
++/* ESP32-S3 RTC SAR ADC software conversions. SPDX-License-Identifier: GPL-2.0-or-later */
++#include "qemu/osdep.h"
++#include "hw/sysbus.h"
++#include "qemu/module.h"
++
++#define TYPE_ESP32S3_SARADC "esp32s3-saradc"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3SarAdc, ESP32S3_SARADC)
++
++#define SAR1_MEAS 0x0c
++#define SAR2_MEAS 0x30
++#define SAR_DONE BIT(16)
++#define SAR_START BIT(17)
++#define SAR_START_FORCE BIT(18)
++#define SAR_BATTERY_PAD BIT(19 + 9)
++#define SAR_RESULT_MASK (SAR_DONE | 0xffff)
++
++struct Esp32s3SarAdc {
++    SysBusDevice parent;
++    MemoryRegion iomem;
++    uint32_t regs[0x200 / sizeof(uint32_t)];
++};
++
++static uint64_t saradc_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3SarAdc *s = opaque;
++
++    return s->regs[addr / sizeof(uint32_t)];
++}
++
++static void saradc_write(void *opaque, hwaddr addr, uint64_t value,
++                         unsigned size)
++{
++    Esp32s3SarAdc *s = opaque;
++    uint32_t *reg = &s->regs[addr / sizeof(uint32_t)];
++
++    if (addr == SAR1_MEAS || addr == SAR2_MEAS) {
++        uint32_t result = *reg & SAR_RESULT_MASK;
++
++        if ((value & (SAR_START_FORCE | SAR_START)) ==
++            (SAR_START_FORCE | SAR_START) && !(*reg & SAR_START)) {
++            /* ADC1 channel 9 is the Cardputer ADV battery sense pin. */
++            result = SAR_DONE;
++            if (addr == SAR1_MEAS && (value & SAR_BATTERY_PAD)) {
++                result |= 3000;
++            }
++        }
++        value = (value & ~SAR_RESULT_MASK) | result;
++    }
++    *reg = value;
++}
++
++static const MemoryRegionOps saradc_ops = {
++    .read = saradc_read,
++    .write = saradc_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 4,
++    .valid.max_access_size = 4,
++};
++
++static void saradc_reset(Object *obj, ResetType type)
++{
++    Esp32s3SarAdc *s = ESP32S3_SARADC(obj);
++
++    memset(s->regs, 0, sizeof(s->regs));
++}
++
++static void saradc_init(Object *obj)
++{
++    Esp32s3SarAdc *s = ESP32S3_SARADC(obj);
++
++    memory_region_init_io(&s->iomem, obj, &saradc_ops, s,
++                          TYPE_ESP32S3_SARADC, sizeof(s->regs));
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++}
++
++static void saradc_class_init(ObjectClass *klass, void *data)
++{
++    RESETTABLE_CLASS(klass)->phases.hold = saradc_reset;
++}
++
++static const TypeInfo saradc_type = {
++    .name = TYPE_ESP32S3_SARADC,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3SarAdc),
++    .instance_init = saradc_init,
++    .class_init = saradc_class_init,
++};
++
++static void saradc_register(void)
++{
++    type_register_static(&saradc_type);
++}
++type_init(saradc_register);
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index dc9ff35..f3d9267 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -264,6 +264,7 @@ system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   'esp32c3_jtag.c',
+   'esp32s3_rtc_cntl.c',
+   'esp32s3_rng.c',
++  'esp32s3_saradc.c',
+   'esp32s3_pms.c',
+   'esp_hmac.c',
+   'esp32s3_hmac.c'
+diff --git a/hw/ssi/esp32s3_gp_spi.c b/hw/ssi/esp32s3_gp_spi.c
+new file mode 100644
+index 0000000..52d63f0
+--- /dev/null
++++ b/hw/ssi/esp32s3_gp_spi.c
+@@ -0,0 +1,90 @@
++/* ESP32-S3 programmed-I/O SPI master. SPDX-License-Identifier: GPL-2.0-or-later */
++#include "qemu/osdep.h"
++#include "qemu/module.h"
++#include "hw/ssi/ssi.h"
++#include "hw/sysbus.h"
++
++#define TYPE_ESP32S3_GP_SPI "esp32s3-gp-spi"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3GpSpi, ESP32S3_GP_SPI)
++
++enum { CMD = 0x00, USER = 0x10, MS_DLEN = 0x1c, W0 = 0x98,
++       UPDATE = BIT(23), USR = BIT(24), MOSI = BIT(27), DATA_BYTES = 64 };
++
++struct Esp32s3GpSpi {
++    SysBusDevice parent;
++    MemoryRegion iomem;
++    SSIBus *bus;
++    uint32_t regs[0x100 / 4];
++};
++
++static uint64_t spi_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3GpSpi *s = opaque;
++
++    return s->regs[addr >> 2];
++}
++
++static void spi_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    Esp32s3GpSpi *s = opaque;
++
++    s->regs[addr >> 2] = value;
++    if (addr != CMD) {
++        return;
++    }
++    if ((value & USR) && (s->regs[USER / 4] & MOSI)) {
++        unsigned bits = (s->regs[MS_DLEN / 4] & 0x3ffff) + 1;
++        unsigned count = MIN((bits + 7) / 8, DATA_BYTES);
++
++        for (unsigned i = 0; i < count; i++) {
++            uint32_t word = s->regs[W0 / 4 + i / 4];
++
++            ssi_transfer(s->bus, (word >> (8 * (i % 4))) & 0xff);
++        }
++    }
++    s->regs[CMD / 4] &= ~(UPDATE | USR);
++}
++
++static const MemoryRegionOps spi_ops = {
++    .read = spi_read,
++    .write = spi_write,
++    .valid.min_access_size = 4,
++    .valid.max_access_size = 4,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++};
++
++static void spi_init(Object *obj)
++{
++    Esp32s3GpSpi *s = ESP32S3_GP_SPI(obj);
++
++    memory_region_init_io(&s->iomem, obj, &spi_ops, s,
++                          TYPE_ESP32S3_GP_SPI, sizeof(s->regs));
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    s->bus = ssi_create_bus(DEVICE(obj), "spi");
++}
++
++static void spi_reset(Object *obj, ResetType type)
++{
++    Esp32s3GpSpi *s = ESP32S3_GP_SPI(obj);
++
++    memset(s->regs, 0, sizeof(s->regs));
++}
++
++static void spi_class_init(ObjectClass *klass, void *data)
++{
++    RESETTABLE_CLASS(klass)->phases.hold = spi_reset;
++}
++
++static const TypeInfo spi_type = {
++    .name = TYPE_ESP32S3_GP_SPI,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3GpSpi),
++    .instance_init = spi_init,
++    .class_init = spi_class_init,
++};
++
++static void spi_register(void)
++{
++    type_register_static(&spi_type);
++}
++type_init(spi_register);
+diff --git a/hw/ssi/meson.build b/hw/ssi/meson.build
+index 4c12114..b06e83f 100644
+--- a/hw/ssi/meson.build
++++ b/hw/ssi/meson.build
+@@ -18,7 +18,7 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32H4', if_true: files('esp32c3_spi.c', 'esp
+ system_ss.add(when: 'CONFIG_RISCV_ESP32P4', if_true: files('esp32c3_spi.c', 'esp32p4_spi.c'))
+ system_ss.add(when: 'CONFIG_RISCV_ESP32C6', if_true: files('esp32c3_spi.c', 'esp32c6_spi.c'))
+ system_ss.add(when: 'CONFIG_RISCV_ESP32H2', if_true: files('esp32c3_spi.c', 'esp32h2_spi.c'))
+-system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32s3_spi.c'))
++system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32s3_spi.c', 'esp32s3_gp_spi.c'))
+ system_ss.add(when: 'CONFIG_IBEX', if_true: files('ibex_spi_host.c'))
+ system_ss.add(when: 'CONFIG_BCM2835_SPI', if_true: files('bcm2835_spi.c'))
+ system_ss.add(when: 'CONFIG_PNV_SPI', if_true: files('pnv_spi.c'))
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 5a60acf..09dee14 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -68,6 +68,7 @@
+ #include "cpu_esp32s3.h"
+ 
+ #include "hw/misc/esp32c3_jtag.h"
++#include "hw/i2c/esp32_i2c.h"
+ #include "hw/display/esp_rgb.h"
+ 
+ #define TYPE_ESP32S3_SOC "xtensa.esp32s3"
+@@ -149,6 +150,7 @@ typedef struct Esp32s3SocState {
+     ESP32S3SysTimerState systimer;
+ 
+     ESP32C3UsbJtagState jtag;
++    Esp32I2CState i2c[ESP32S3_I2C_COUNT];
+     ESPRgbState rgb;
+ 
+     MemoryRegion iomem;
+@@ -310,6 +312,9 @@ static void esp32s3_soc_reset(DeviceState *dev)
+         for (int i = 0; i < ESP32S3_UART_COUNT; ++i) {
+             device_cold_reset(DEVICE(&s->uart[i]));
+         }
++        for (int i = 0; i < ESP32S3_I2C_COUNT; ++i) {
++            device_cold_reset(DEVICE(&s->i2c[i]));
++        }
+     }
+     if (s->requested_reset & ESP32S3_SOC_RESET_PROCPU) {
+         esp32s3_reset_one_core(s, 0);
+@@ -422,6 +427,7 @@ struct Esp32s3MachineState {
+ 
+     Esp32s3SocState esp32s3;
+     DeviceState *flash_dev;
++    bool cardputer_adv;
+ };
+ #define TYPE_ESP32S3_MACHINE MACHINE_TYPE_NAME("esp32s3")
+ 
+@@ -529,6 +535,16 @@ static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
+                            qdev_get_gpio_in(intmatrix_dev, ETS_UART0_INTR_SOURCE + i));
+     }
+ 
++    for (int i = 0; i < ESP32S3_I2C_COUNT; ++i) {
++        const hwaddr i2c_base[] = { DR_REG_I2C_EXT_BASE, DR_REG_I2C1_EXT_BASE };
++
++        qdev_realize(DEVICE(&s->i2c[i]), &s->periph_bus, &error_fatal);
++        esp32s3_soc_add_periph_device(sys_mem, &s->i2c[i], i2c_base[i]);
++        sysbus_connect_irq(SYS_BUS_DEVICE(&s->i2c[i]), 0,
++                           qdev_get_gpio_in(intmatrix_dev,
++                                            ETS_I2C_EXT0_INTR_SOURCE + i));
++    }
++
+     qdev_realize(DEVICE(&s->sdmmc), &s->periph_bus, &error_fatal);
+     esp32s3_soc_add_periph_device(sys_mem, &s->sdmmc, DR_REG_SDMMC_BASE);
+     sysbus_connect_irq(SYS_BUS_DEVICE(&s->sdmmc), 0,
+@@ -648,6 +664,11 @@ static void esp32s3_soc_init(Object *obj)
+         object_initialize_child(obj, name, &s->uart[i], TYPE_ESP32S3_UART);
+     }
+ 
++    for (int i = 0; i < ESP32S3_I2C_COUNT; ++i) {
++        snprintf(name, sizeof(name), "i2c%d", i);
++        object_initialize_child(obj, name, &s->i2c[i], TYPE_ESP32S3_I2C);
++    }
++
+     object_property_add_alias(obj, "serial0", OBJECT(&s->uart[0]), "chardev");
+     object_property_add_alias(obj, "serial1", OBJECT(&s->uart[1]), "chardev");
+     object_property_add_alias(obj, "serial2", OBJECT(&s->uart[2]), "chardev");
+@@ -772,7 +793,6 @@ static void esp32s3_machine_init(MachineState *machine)
+     object_initialize_child(OBJECT(ss), "timg0", &ss->timg[0], TYPE_ESP32S3_TIMG);
+     object_initialize_child(OBJECT(ss), "timg1", &ss->timg[1], TYPE_ESP32S3_TIMG);
+     object_initialize_child(OBJECT(ss), "systimer", &ss->systimer, TYPE_ESP32S3_SYSTIMER);
+-    object_initialize_child(OBJECT(ss), "rgb", &ss->rgb, TYPE_ESP_RGB);
+ 
+     DeviceState* intmatrix_dev = DEVICE(&ss->intmatrix);
+     {
+@@ -786,9 +806,12 @@ static void esp32s3_machine_init(MachineState *machine)
+ 
+     /* USB Serial JTAG realization */
+     {
++        qdev_prop_set_chr(DEVICE(&ss->jtag), "chardev", serial_hd(ESP32S3_UART_COUNT));
+         sysbus_realize(SYS_BUS_DEVICE(&ss->jtag), &error_fatal);
+         MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(&ss->jtag), 0);
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_USB_SERIAL_JTAG_BASE, mr, 0);
++        sysbus_connect_irq(SYS_BUS_DEVICE(&ss->jtag), 0,
++                           qdev_get_gpio_in(intmatrix_dev, ETS_USB_SERIAL_JTAG_INTR_SOURCE));
+     }
+ 
+     /* SPI1 controller (SPI Flash) */
+@@ -889,6 +912,35 @@ static void esp32s3_machine_init(MachineState *machine)
+         sysbus_realize(SYS_BUS_DEVICE(&ss->gpio), &error_fatal);
+         MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(&ss->gpio), 0);
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE, mr, 0);
++        sysbus_connect_irq(SYS_BUS_DEVICE(&ss->gpio), 0,
++                           qdev_get_gpio_in(intmatrix_dev, ETS_GPIO_INTR_SOURCE));
++        if (ms->cardputer_adv) {
++            DeviceState *keypad = DEVICE(i2c_slave_create_simple(ss->i2c[0].bus,
++                                                "cardputer-tca8418", 0x34));
++            DeviceState *spi = qdev_new("esp32s3-gp-spi");
++            DeviceState *panel;
++
++            sysbus_create_simple("esp32s3-saradc", DR_REG_SENS_BASE, NULL);
++
++            qdev_connect_gpio_out(keypad, 0,
++                qdev_get_gpio_in_named(DEVICE(&ss->gpio), "pin", 11));
++            qdev_connect_gpio_out_named(keypad, "shoulder", 0,
++                qdev_get_gpio_in_named(DEVICE(&ss->gpio), "pin", 0));
++            qemu_set_irq(qdev_get_gpio_in_named(DEVICE(&ss->gpio), "pin", 11), 1);
++            qemu_set_irq(qdev_get_gpio_in_named(DEVICE(&ss->gpio), "pin", 0), 1);
++
++            sysbus_realize_and_unref(SYS_BUS_DEVICE(spi), &error_fatal);
++            memory_region_add_subregion_overlap(sys_mem, DR_REG_SPI2_BASE,
++                                      sysbus_mmio_get_region(SYS_BUS_DEVICE(spi), 0), 0);
++            panel = ssi_create_peripheral((SSIBus *)qdev_get_child_bus(spi, "spi"),
++                                          "cardputer-st7789");
++            qdev_connect_gpio_out_named(DEVICE(&ss->gpio), "high-pin", 34 - 32,
++                                        qdev_get_gpio_in_named(panel, "dc", 0));
++            qdev_connect_gpio_out_named(DEVICE(&ss->gpio), "high-pin", 33 - 32,
++                                        qdev_get_gpio_in_named(panel, "reset", 0));
++            qdev_connect_gpio_out_named(DEVICE(&ss->gpio), "high-pin", 37 - 32,
++                                        qdev_get_gpio_in_named(panel, SSI_GPIO_CS, 0));
++        }
+     }
+ 
+     {
+@@ -989,9 +1041,10 @@ static void esp32s3_machine_init(MachineState *machine)
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_AES_XTS_BASE, mr, 0);
+     }
+ 
+-    /* RGB display realization */
+-    {
++    /* The Cardputer profile uses its SPI panel as the primary display. */
++    if (!ms->cardputer_adv) {
+         /* Give the internal RAM memory region to the display */
++        object_initialize_child(OBJECT(ss), "rgb", &ss->rgb, TYPE_ESP_RGB);
+         ss->rgb.intram = dram;
+         sysbus_realize(SYS_BUS_DEVICE(&ss->rgb), &error_fatal);
+         MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(&ss->rgb), 0);
+@@ -1104,6 +1157,16 @@ static ram_addr_t esp32s3_fixup_ram_size(ram_addr_t requested_size)
+     return size;
+ }
+ 
++static bool esp32s3_get_cardputer_adv(Object *obj, Error **errp)
++{
++    return ESP32S3_MACHINE(obj)->cardputer_adv;
++}
++
++static void esp32s3_set_cardputer_adv(Object *obj, bool enable, Error **errp)
++{
++    ESP32S3_MACHINE(obj)->cardputer_adv = enable;
++}
++
+ /* Initialize machine type */
+ static void esp32s3_machine_class_init(ObjectClass *oc, void *data)
+ {
+@@ -1114,6 +1177,8 @@ static void esp32s3_machine_class_init(ObjectClass *oc, void *data)
+     mc->default_cpus = 2;
+     mc->default_ram_size = 0;
+     mc->fixup_ram_size = esp32s3_fixup_ram_size;
++    object_class_property_add_bool(oc, "cardputer-adv", esp32s3_get_cardputer_adv,
++                                   esp32s3_set_cardputer_adv);
+ }
+ 
+ static const TypeInfo esp32s3_info = {
+diff --git a/include/hw/gpio/esp32_gpio.h b/include/hw/gpio/esp32_gpio.h
+index 39d8733..b71f33e 100644
+--- a/include/hw/gpio/esp32_gpio.h
++++ b/include/hw/gpio/esp32_gpio.h
+@@ -44,6 +44,13 @@ typedef struct Esp32GpioState {
+     /* IO_MUX state */
+     uint32_t iomux_regs[ESP_GPIO_MAX_PINS];
+     uint32_t num_gpios;
++    bool esp32s3;
++    uint32_t external_mask;
++    uint32_t external_level;
++    uint32_t int_status;
++    uint32_t pin_conf[32];
++    uint32_t gpio_out_high;
++    qemu_irq output_high[16];
+ } Esp32GpioState;
+ 
+ typedef struct Esp32GpioClass {
+diff --git a/include/hw/i2c/esp32_i2c.h b/include/hw/i2c/esp32_i2c.h
+index b17dc75..79421f0 100644
+--- a/include/hw/i2c/esp32_i2c.h
++++ b/include/hw/i2c/esp32_i2c.h
+@@ -7,6 +7,7 @@
+ #include "hw/registerfields.h"
+ 
+ #define TYPE_ESP32_I2C "esp32.i2c"
++#define TYPE_ESP32S3_I2C "esp32s3.i2c"
+ #define Esp32_I2C(obj) OBJECT_CHECK(Esp32I2CState, (obj), TYPE_ESP32_I2C)
+ 
+ 
+@@ -24,6 +25,7 @@ typedef struct Esp32I2CState {
+     Fifo8 rx_fifo;
+     Fifo8 tx_fifo;
+     bool trans_ongoing;
++    bool esp32s3;
+ 
+     uint32_t ctr_reg;
+     uint32_t timeout_reg;
+diff --git a/include/hw/misc/esp32c3_jtag.h b/include/hw/misc/esp32c3_jtag.h
+index 8ac6ebb..97cd7e2 100644
+--- a/include/hw/misc/esp32c3_jtag.h
++++ b/include/hw/misc/esp32c3_jtag.h
+@@ -12,6 +12,9 @@
+ #include "hw/hw.h"
+ #include "hw/sysbus.h"
+ #include "hw/registerfields.h"
++#include "chardev/char-fe.h"
++#include "qemu/fifo8.h"
++#include "qemu/timer.h"
+ 
+ #define TYPE_ESP32C3_JTAG "misc.esp32c3.usb_serial_jtag"
+ #define ESP32C3_JTAG(obj) OBJECT_CHECK(ESP32C3UsbJtagState, (obj), TYPE_ESP32C3_JTAG)
+@@ -22,5 +25,15 @@
+ typedef struct ESP32C3UsbJtagState {
+     SysBusDevice parent_object;
+     MemoryRegion iomem;
++    CharBackend chr;
++    Fifo8 rx;
++    Fifo8 tx;
++    qemu_irq irq;
++    QEMUTimer sof_timer;
++    uint32_t int_raw;
++    uint32_t int_ena;
++    uint32_t conf0;
++    unsigned tx_watch;
++    bool tx_flushing;
+ } ESP32C3UsbJtagState;
+ 

@@ -1,6 +1,11 @@
 const $ = selector => document.querySelector(selector);
 const pages = location.origin === 'https://mdmarinato.github.io' && location.pathname.startsWith('/adv-emu/');
 const apiBase = pages ? 'http://127.0.0.1:3003' : '';
+const panelKeys = {
+  enter: 'ret', del: 'backspace', fn: 'menu', opt: 'alt_r', space: 'spc',
+  '`': 'grave_accent', '-': 'minus', '=': 'equal', '[': 'bracket_left', ']': 'bracket_right',
+  '\\': 'backslash', ';': 'semicolon', "'": 'apostrophe', ',': 'comma', '.': 'dot', '/': 'slash',
+};
 
 export function bindBinaryRunner(display, stopModule) {
   const runtime = $('#runtime');
@@ -8,6 +13,7 @@ export function bindBinaryRunner(display, stopModule) {
   const file = $('#binary-file');
   const state = $('#binary-status');
   const serial = $('#binary-console');
+  const transport = $('#binary-transport');
   const serialInput = $('#serial-input');
   const command = $('#serial-command');
   const connectButton = $('#connect-local');
@@ -23,6 +29,7 @@ export function bindBinaryRunner(display, stopModule) {
   let lcd;
   let connected = false;
   let serviceReady = false;
+  let nativePanel = false;
   let promptSeen = false;
 
   async function request(path, body) {
@@ -60,6 +67,7 @@ export function bindBinaryRunner(display, stopModule) {
   }
 
   function update(result) {
+    nativePanel = !!result.nativePanel;
     if (generation !== result.generation) {
       generation = result.generation;
       promptSeen = false;
@@ -83,11 +91,15 @@ export function bindBinaryRunner(display, stopModule) {
     if (result.bridgeDetected) evidence.push('UART bridge active');
     const runtimeState = result.running ? 'QEMU running' : result.exitCode === null ? 'Ready' : 'QEMU stopped';
     state.textContent = [runtimeState, ...evidence].join(' · ');
+    const consoleName = result.consoleTransport === 'usb-serial-jtag' ? 'USB Serial/JTAG' : 'UART0';
+    transport.textContent = nativePanel ?
+      `QEMU console uses ${consoleName}. Display and keys use the native Cardputer profile.` :
+      `QEMU console uses ${consoleName}. The virtual display and audio require the firmware UART bridge.`;
     $('#binary-stop').disabled = !result.running;
     command.disabled = serialInput.querySelector('button').disabled = !result.running;
     if (!connected) return;
     if (!lcd && hadLcd) display.clear();
-    if (lcd) {
+    if (lcd && !nativePanel) {
       const prompt = lcd[0].match(/^> ([ -~]{1,255})$/);
       if (prompt && !promptSeen) {
         if (!command.value) command.value = prompt[1];
@@ -103,12 +115,26 @@ export function bindBinaryRunner(display, stopModule) {
     play(result.audio);
   }
 
+  async function refreshPanel(observed) {
+    const response = await fetch(apiBase + '/api/panel');
+    if (!response.ok) return;
+    const bitmap = await createImageBitmap(await response.blob());
+    try {
+      if (connected && observed === operation) display.ctx.drawImage(bitmap, 0, 0);
+    } finally {
+      bitmap.close();
+    }
+  }
+
   async function watch() {
     const observed = operation;
     try {
       if (connected && serviceReady && !pending) {
         const result = await request(`/api/state${cursor === undefined ? '' : `?audio=${cursor}`}`);
-        if (connected && observed === operation) update(result);
+        if (connected && observed === operation) {
+          update(result);
+          if (nativePanel && result.running) await refreshPanel(observed);
+        }
       }
     } catch (error) {
       if (connected && observed === operation) {
@@ -203,9 +229,33 @@ export function bindBinaryRunner(display, stopModule) {
   }
   watch();
 
+  function sendPanelKey(value) {
+    if (command.disabled || pending) return;
+    request('/api/key', new TextEncoder().encode(panelKeys[value] ?? value)).catch(error => {
+      state.textContent = error.message;
+    });
+  }
+
+  $('#screen').addEventListener('keydown', event => {
+    if (!connected || !nativePanel) return;
+    const aliases = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Escape: 'esc' };
+    if (aliases[event.key]) {
+      event.preventDefault();
+      event.stopPropagation();
+      sendPanelKey(aliases[event.key]);
+    }
+  });
+
   return {
     active: () => connected,
+    reset() {
+      if (connected && nativePanel && !command.disabled) change('/api/reset', new Uint8Array());
+    },
     key(value) {
+      if (connected && nativePanel) {
+        sendPanelKey(value);
+        return;
+      }
       if (!connected || !lcd || command.disabled) return;
       if (value === 'shift') {
         shift = !shift;
@@ -220,8 +270,9 @@ export function bindBinaryRunner(display, stopModule) {
       }
       shift = false;
     },
-    stopBridgePlayback() {
-      if (connected && lcd && !lcd[0].startsWith('> ') && !command.disabled) {
+    pressG0() {
+      if (connected && nativePanel) sendPanelKey('f1');
+      else if (connected && lcd && !lcd[0].startsWith('> ') && !command.disabled) {
         change('/api/input', new TextEncoder().encode('stop()\n'));
       }
     },

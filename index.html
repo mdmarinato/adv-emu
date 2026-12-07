@@ -56,7 +56,7 @@
         <button class="control" id="connect-local" type="button" hidden>Connect to local ADV-emu</button>
         <p id="binary-status" role="status">Start the local service to run a binary.</p>
       </div>
-      <p>QEMU serial input uses UART0. The virtual display and audio require the firmware UART bridge.</p>
+      <p id="binary-transport">QEMU console uses UART0. The virtual display and audio require the firmware UART bridge.</p>
       <pre id="binary-console" role="log" aria-label="QEMU serial output" tabindex="0"></pre>
       <form class="toolbar" id="serial-input">
         <input id="serial-command" maxlength="255" autocomplete="off" spellcheck="false" aria-label="Serial command" placeholder="Serial command" disabled>
