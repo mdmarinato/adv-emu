@@ -1,5 +1,5 @@
-// Teclado de 56 teclas. Estado por nome de tecla (ver KEY_LAYOUT).
-// Mapeia por e.code (posição física), então AZERTY/QWERTY dão a mesma tecla de posição.
+// Track the state of the 56 keys by name. See KEY_LAYOUT.
+// Use e.code so a physical key maps to the same simulated key on AZERTY and QWERTY.
 const CODE_MAP = {
   Backspace: 'del', Enter: 'enter', NumpadEnter: 'enter', Space: 'space', Tab: 'tab',
   ShiftLeft: 'shift', ShiftRight: 'shift', ControlLeft: 'ctrl', ControlRight: 'ctrl',
@@ -20,7 +20,7 @@ export class Keyboard {
   press(name) { this.down.add(name); }
   release(name) { this.down.delete(name); }
 
-  // chamado UMA vez por frame, depois do loop() do firmware
+  // Call once per frame after the firmware loop.
   update() { this.prev = new Set(this.down); }
 
   isPressed(name) { return this.down.has(name); }

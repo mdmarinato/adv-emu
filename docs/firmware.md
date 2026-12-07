@@ -1,31 +1,37 @@
-# Módulos de firmware para o ADV-EMU
+# Firmware modules for ADV-EMU
 
-Exporte `setup(M5)`, `loop(M5)` ou as duas funções de um módulo JavaScript.
+Export `setup(M5)`, `loop(M5)` or both from a JavaScript module.
 
 ```js
 export function setup(M5) {
-  M5.Display.println('Oi');
+  M5.Display.println('Hello');
 }
 
 export function loop(M5) {
-  if (M5.BtnA.wasPressed()) M5.Serial.println('G0');
+  if (M5.BtnA.wasPressed()) M5.Serial.println('G0 pressed');
 }
 ```
 
-Coloque o código no editor ou abra um arquivo `.js` ou `.mjs`. Em um ZIP, inclua um único `main.js` com o código do módulo. O carregador atual exige que o módulo seja autocontido. Use módulos de fontes confiáveis, pois o navegador executa o JavaScript da entrada.
+Paste the module into the editor or open a `.js` or `.mjs` file. To load it from a ZIP, include a self-contained `main.js`. Load modules you trust, because the browser executes their JavaScript.
 
-| API | Operações |
+| API | Operations |
 | --- | --- |
-| `M5.Display` | Display de 240 × 135 com texto, cores RGB565, linhas, retângulos e círculos |
-| `M5.Keyboard` | `isKeyPressed`, `wasKeyPressed`, `wasKeyReleased` e `keysState` |
-| `M5.BtnA` e `M5.BtnB` | `isPressed` e `wasPressed` para G0 e SIDE |
-| `M5.Speaker` | `tone`, `beep` e `setVolume` |
-| `M5.Sd` | `write`, `read`, `exists`, `remove` e `list` |
-| `M5.Serial` | `print` e `println` no console |
-| `M5.millis()` | Tempo desde a inicialização da API na página |
+| `M5.Display` | Text, RGB565 colors, lines, rectangles and circles on the 240 × 135 display |
+| `M5.Keyboard` | `isKeyPressed`, `wasKeyPressed`, `wasKeyReleased` and `keysState` |
+| `M5.BtnA` and `M5.BtnB` | `isPressed` and `wasPressed` for G0 and SIDE |
+| `M5.Speaker` | `tone`, `beep` and `setVolume` |
+| `M5.Sd` | `write`, `read`, `exists`, `remove` and `list` using browser storage |
+| `M5.Serial` | `print` and `println` in the console |
+| `M5.millis()` | Milliseconds since the page initialized the M5 API |
 
-Veja [os exemplos](../firmware/examples/), [a definição da API](../src/api/m5.js) e [o layout do teclado](../src/board/cardputer-adv.js).
+See the [example modules](../firmware/examples/), [API implementation](../src/api/m5.js) and [keyboard layout](../src/board/cardputer-adv.js).
 
-## Portar lógica do Arduino
+## Port Arduino logic
 
-Mantenha a lógica de estado em `loop(M5)`. Adapte as chamadas de display e teclado à API do simulador. Use `M5.millis()` para agendar ações, pois `M5.delay()` apenas registra um aviso. Use `M5.Sd` para testar fluxos de leitura e gravação e confirme o comportamento final no Cardputer ADV com a biblioteca oficial.
+Keep state handling in `loop(M5)` and map the display and keyboard calls to the simulated API. Use `M5.millis()` to schedule work. `M5.delay()` logs a warning and returns immediately. Test file reads and writes with `M5.Sd`, then check the port on a Cardputer ADV with the official library.
+
+## Proposed improvements
+
+- Support ZIP archives containing multiple modules and relative imports.
+- Model the IMU through DeviceMotion and add a peripheral for the GPIO header.
+- Import and export simulated microSD contents.

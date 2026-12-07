@@ -1,16 +1,19 @@
-# ADV-EMU para Cardputer ADV
+# ADV-EMU for M5Stack Cardputer ADV
 
-ADV-EMU é um simulador do M5Stack Cardputer ADV no navegador. Execute exemplos ou carregue módulos JavaScript para testar lógica de interface e de firmware com o display, as 56 teclas, os botões G0 e SIDE, o alto-falante e um microSD simulado.
+ADV-EMU is a browser simulator for the M5Stack Cardputer ADV. Run the included examples or load JavaScript modules to test display, keyboard, side buttons, speaker and simulated microSD storage.
 
-- [Executar e publicar](docs/build.md)
-- [Controles](docs/controls.md)
-- [API de firmware](docs/firmware.md)
-- [Visão geral do projeto](docs/README.md)
+[Install and run](docs/install.md) · [Controls guide](docs/controls.md) · [Documentation](docs/README.md)
 
-## Compatibilidade
+## Run a firmware module
 
-O simulador executa módulos JavaScript pela API `M5`. Binários ESP32-S3 (`.bin` e `.elf`) exigem outro ambiente. O armazenamento usa `localStorage`, o infravermelho tem uma implementação provisória, e o tempo de execução, a IMU e o GPIO precisam ser verificados no hardware.
+Open the simulator, select `hello.js` and press **Run**. To try your own module, choose **Open .js, .mjs or .zip**. See the firmware guide for the module format and supported M5 calls. [Firmware guide](docs/firmware.md)
 
-## Créditos
+ADV-EMU runs JavaScript modules against its simulated M5 API. ESP32-S3 binaries (`.bin` and `.elf`) require a compatible runtime. Check hardware timing, IMU, GPIO and infrared behavior on a physical Cardputer ADV.
 
-O fluxo de experimentar firmware no navegador foi inspirado no emulador do FM-1 de Joakim Eriksson. [fm1-emu](https://github.com/joakimeriksson/fm1-emu)
+## Support and contributions
+
+For unexpected behavior, include your browser version, the example or module you ran, and the shortest steps to reproduce the issue. [Open an issue](https://github.com/mdmarinato/adv-emu/issues/new/choose) · [Contribution guide](.github/CONTRIBUTING.md)
+
+## Attribution and use
+
+ADV-EMU is an independent project by mdmarinato. Its browser workflow was inspired by Joakim Eriksson's FM-1 emulator. [fm1-emu](https://github.com/joakimeriksson/fm1-emu)

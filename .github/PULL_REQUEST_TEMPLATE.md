@@ -1,7 +1,7 @@
-## Mudança
+## Change
 
-O que muda para quem usa ou desenvolve o ADV-EMU?
+What does this change for ADV-EMU users or developers?
 
-## Verificação
+## Verification
 
-Informe o navegador, o exemplo ou arquivo carregado e o resultado observado. Para mudanças de controles, indique a sequência de teclas ou botões.
+List the browser, example or module, and the result for each check. For control changes, include the starting view and the keys or buttons you used.

@@ -1,7 +1,7 @@
 export function setup(M5) {
   M5.Display.setTextSize(2);
   M5.Display.setCursor(10, 50);
-  M5.Display.println('espaço = tom');
+  M5.Display.println('Space = tone');
 }
 
 export function loop(M5) {

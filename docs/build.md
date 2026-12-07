@@ -1,23 +1,30 @@
-# Executar o ADV-EMU
+# Build and test ADV-EMU
 
-Sirva os arquivos estáticos com Python 3. O projeto usa HTML, CSS e módulos JavaScript ES.
+ADV-EMU uses HTML, CSS and JavaScript modules served directly from the repository. Start the server using the [run guide](install.md).
 
-Na raiz do repositório, execute:
+## Verify in a browser
+
+1. Select `hello.js` and press **Run**. Check that the display shows `ADV-EMU ok` and the counter advances.
+2. Run `keyboard_test.js` and press Enter outside the editor. Check for `Enter pressed` in the console.
+3. Run `buttons_test.js` and press F1. Check for `G0 pressed` in the console.
+4. Run `storage_test.js`. Press S to write the test file and R to read it back.
+5. Run `sound_test.js` and press Space to play a tone.
+6. Use **Open .js, .mjs or .zip** to load a standalone module. For ZIP verification, put the module in `main.js`.
+
+Run the Markdown link check from the repository root:
 
 ```sh
-python3 -m http.server 3001 --bind 127.0.0.1
+python3 .github/check-references.py
 ```
 
-Abra a raiz do servidor local na porta 3001 em um navegador moderno. O servidor HTTP permite que a interface carregue os módulos e exemplos.
+## Source layout
 
-## Verificar no navegador
-
-1. Selecione `hello.js` e pressione **Rodar**. Confirme que o display mostra `ADV-EMU ok` e que o contador avança.
-2. Selecione `keyboard_test.js` e pressione **Rodar**. Pressione Enter fora do editor e confira `enter apertado` no console.
-3. Selecione `buttons_test.js` e pressione **Rodar**. Use F1 para acionar G0 e confira a mensagem no console.
-4. Selecione `storage_test.js` e pressione **Rodar**. Use **S** e **R** para gravar e ler o valor de teste no armazenamento do navegador.
-5. Use **Abrir** para testar um módulo `.js` ou `.mjs`. Para testar um ZIP, use um arquivo com `main.js` e permita o acesso do navegador a `cdnjs.cloudflare.com` para carregar o JSZip 3.10.1.
-
-## Publicar no GitHub Pages
-
-No GitHub, selecione **Settings → Pages → Deploy from a branch** e escolha `main` com a pasta `/ (root)`. A raiz contém o site e seus módulos. A pasta `docs/` contém os guias do projeto.
+| Path | Purpose |
+| --- | --- |
+| [`index.html`](../index.html) and [`css/`](../css/) | Device panel, editor and console |
+| [`src/main.js`](../src/main.js) | Startup, example selection and firmware loop |
+| [`src/board/`](../src/board/) | Board definition and keyboard layout |
+| [`src/hw/`](../src/hw/) and [`src/ui/`](../src/ui/) | Simulated hardware and virtual keyboard |
+| [`src/api/`](../src/api/) and [`src/peripherals/`](../src/peripherals/) | M5 API and additional peripherals |
+| [`src/firmware/`](../src/firmware/) | JavaScript and ZIP loading |
+| [`firmware/examples/`](../firmware/examples/) | Built-in example modules |

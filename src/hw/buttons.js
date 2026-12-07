@@ -1,4 +1,4 @@
-// Botões laterais: G0 (F1 no PC) e SIDE (F2 no PC)
+// Side buttons G0 and SIDE map to F1 and F2 on the host keyboard.
 const MAP = { F1: 'G0', F2: 'SIDE' };
 
 export class Buttons {

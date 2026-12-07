@@ -1,6 +1,14 @@
-# Contribuir para o ADV-EMU
+# Contributing to ADV-EMU
 
-1. Crie uma branch a partir de `main` e mantenha o pull request focado em uma mudança.
-2. Atualize os [controles](../docs/controls.md) ou a [API de firmware](../docs/firmware.md) se a mudança afetar quem usa o emulador.
-3. Siga [o guia de execução](../docs/build.md) e informe no pull request os exemplos, navegadores e formatos de arquivo que você verificou.
-4. Registre a origem e preserve os avisos de licença de código e recursos de terceiros.
+## Report a problem or suggest a feature
+
+For unexpected behavior, [open a simulator bug report](https://github.com/mdmarinato/adv-emu/issues/new?template=bug_report.md) with your browser version, example or module, and the shortest steps to reproduce the issue.
+
+For a [feature request](https://github.com/mdmarinato/adv-emu/issues/new?template=feature_request.md), describe the Cardputer ADV workflow or peripheral you want to test.
+
+## Submit a change
+
+1. Branch from `main` and keep the pull request focused on one change.
+2. Update the [controls guide](../docs/controls.md) or [firmware guide](../docs/firmware.md) if a control or API changes.
+3. Follow the [build guide](../docs/build.md) for browser checks. Include the browser and result for each check in the pull request.
+4. Identify third-party sources and preserve their license notices when contributing code or assets.

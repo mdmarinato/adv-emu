@@ -1,4 +1,4 @@
-// Alto-falante via WebAudio. Chamadas não bloqueiam (como tone() não-bloqueante).
+// Play tones asynchronously through the Web Audio API.
 export class Speaker {
   constructor() { this.ctx = null; this.vol = 0.2; }
   _ac() {

@@ -1,2 +1,2 @@
-// Importe aqui cada periférico extra para registrá-lo.
+// Import extra peripheral modules here to register them.
 import './ir.js';

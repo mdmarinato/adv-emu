@@ -41,17 +41,17 @@ let running = false;
 function fail(e) { running = false; log('✖ ' + (e?.stack || e)); }
 function stop() { running = false; }
 function start() {
-  if (!fw) return log('Nenhum firmware carregado.');
+  if (!fw) return log('No firmware loaded.');
   running = false;
   try {
     display.clear();
     fw.setup?.(M5);
     running = true;
-    log('▶ rodando');
+    log('▶ Running');
   } catch (e) { fail(e); }
 }
 
-// loop único do simulador: ~60 fps, roda loop() do firmware e atualiza entradas
+// Run the firmware loop and update inputs once per animation frame.
 function frame() {
   if (running) {
     try { fw.loop?.(M5); } catch (e) { fail(e); }
@@ -65,12 +65,12 @@ requestAnimationFrame(frame);
 
 // ---- UI ----
 async function loadSource(text, name) {
-  try { fw = await loadFirmwareFromText(text); log(`carregado: ${name}`); start(); }
+  try { fw = await loadFirmwareFromText(text); log(`Loaded: ${name}`); start(); }
   catch (e) { fail(e); }
 }
 
 $('#run').onclick = () => loadSource($('#code').value, 'editor');
-$('#stop').onclick = () => { stop(); log('■ parado'); };
+$('#stop').onclick = () => { stop(); log('■ Stopped'); };
 $('#btn-reset').onclick = () => { stop(); display.clear(); if (fw) start(); };
 
 $('#file').onchange = async e => {
@@ -84,7 +84,7 @@ $('#file').onchange = async e => {
       $('#code').value = text;
       fw = await loadFirmwareFromText(text);
     }
-    log(`carregado: ${f.name}`);
+    log(`Loaded: ${f.name}`);
     start();
   } catch (err) { fail(err); }
   e.target.value = '';

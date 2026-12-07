@@ -1,12 +1,12 @@
-# Controles do ADV-EMU
+# ADV-EMU controls
 
-O teclado virtual e o teclado físico compartilham o mesmo estado. O teclado físico usa a posição das teclas pelo código do navegador, inclusive em QWERTY e AZERTY. Saia do editor antes de enviar comandos ao firmware.
+The on-screen keyboard and the host keyboard share the same key state. Host keys map by physical position, including on QWERTY and AZERTY keyboards. Move focus out of the editor or file picker before sending keys to the firmware.
 
-| Controle | No teclado do computador | Na API |
+| Control | Host keyboard | M5 API |
 | --- | --- | --- |
 | G0 | F1 | `M5.BtnA` |
 | SIDE | F2 | `M5.BtnB` |
-| fn | Esc | `M5.Keyboard` com o nome `fn` |
-| OK | Enter | `M5.Keyboard` com o nome `enter` |
+| fn | Esc | `M5.Keyboard` key `fn` |
+| OK | Enter | `M5.Keyboard` key `enter` |
 
-**Rodar** executa o módulo do editor. **Parar** interrompe o loop. **Reset** limpa o display e reinicia o módulo carregado.
+**Run** starts the module in the editor. **Stop** stops its loop. **Reset** clears the display and restarts the loaded module.

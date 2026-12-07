@@ -1,4 +1,4 @@
-// Equivalente a setup()/loop() do Arduino.
+// Use the Arduino-style setup() and loop() lifecycle.
 export function setup(M5) {
   const d = M5.Display;
   d.setTextColor(0xffff, 0);

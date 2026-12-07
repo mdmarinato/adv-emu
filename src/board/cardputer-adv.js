@@ -1,5 +1,5 @@
-// Definição da placa. Valores de display/teclado seguem o Cardputer;
-// confirme pinos e labels finais na documentação oficial da M5Stack.
+// Board definition for the simulated display and keyboard. Check pin assignments
+// and key labels against the official M5Stack documentation.
 export const BOARD = {
   name: 'M5Stack Cardputer ADV',
   mcu: 'ESP32-S3',
@@ -8,7 +8,7 @@ export const BOARD = {
   buttons: ['G0', 'SIDE'],
 };
 
-// Layout físico (posição), independente do idioma do sistema
+// Physical key positions independent of the host keyboard layout.
 export const KEY_LAYOUT = [
   ['`','1','2','3','4','5','6','7','8','9','0','-','=','del'],
   ['tab','q','w','e','r','t','y','u','i','o','p','[',']','\\'],

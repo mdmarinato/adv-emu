@@ -1,4 +1,4 @@
-// Renderiza o teclado virtual e liga cada tecla ao mesmo estado do teclado físico.
+// Render the on-screen keypad using the same state as the physical keyboard.
 import { KEY_LAYOUT, KEY_LABELS } from '../board/cardputer-adv.js';
 
 export function bindMomentary(el, down, up) {

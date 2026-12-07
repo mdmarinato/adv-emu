@@ -1,4 +1,4 @@
-// Display 240x135 emulado em canvas 2D. Cores em RGB565, como na M5.
+// Render the 240 × 135 display on a 2D canvas using RGB565 colors.
 export const COLORS = {
   BLACK: 0x0000, WHITE: 0xffff, RED: 0xf800, GREEN: 0x07e0, BLUE: 0x001f,
   YELLOW: 0xffe0, CYAN: 0x07ff, MAGENTA: 0xf81f, ORANGE: 0xfd20, GRAY: 0x8410,

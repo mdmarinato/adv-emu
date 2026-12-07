@@ -1,5 +1,5 @@
-// Registro de periféricos extras. Adicione um arquivo em src/peripherals/
-// e chame registerPeripheral(nome, factory). Ele vira M5.<nome> no firmware.
+// Register an extra peripheral from src/peripherals/ with
+// registerPeripheral(name, factory) to expose it as M5.<name>.
 const registry = new Map();
 
 export function registerPeripheral(name, factory) { registry.set(name, factory); }

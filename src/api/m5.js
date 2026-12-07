@@ -1,5 +1,5 @@
-// Objeto M5 que o firmware recebe. Nomes inspirados na lib M5Cardputer/M5Unified.
-// Valide os nomes exatos contra a lib oficial antes de portar código C++.
+// The M5 object exposes the simulated peripherals to firmware.
+// Check the official M5Cardputer or M5Unified API when porting C++ code.
 export function createM5(hw) {
   const t0 = performance.now();
   const kb = hw.keyboard, bt = hw.buttons;
@@ -27,7 +27,7 @@ export function createM5(hw) {
     },
     millis: () => Math.floor(performance.now() - t0),
     delay: ms => {
-      if (!warnedDelay) { hw.log(`[aviso] delay(${ms}) não bloqueia no sim; use millis()`); warnedDelay = true; }
+      if (!warnedDelay) { hw.log(`[Warning] Use millis() for timing. delay(${ms}) returns immediately.`); warnedDelay = true; }
     },
     ...hw.extras,
   };

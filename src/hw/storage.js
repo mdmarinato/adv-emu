@@ -1,5 +1,4 @@
-// microSD simulado: arquivos em localStorage (chave com prefixo).
-// Não é FAT real; serve pra testar leitura/escrita de config e logs.
+// Simulate microSD reads and writes with prefixed localStorage keys.
 const PREFIX = 'adv-sd:';
 
 export class Storage {
