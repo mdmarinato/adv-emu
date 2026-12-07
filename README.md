@@ -1,6 +1,8 @@
 # ADV-emu
 
-ADV-emu is a local development tool for M5Stack Cardputer ADV. Run compatible ESP32-S3 firmware in Espressif QEMU with a virtual display and serial input, or try JavaScript modules in the browser.
+Local development tool for M5Stack Cardputer ADV with Espressif QEMU and browser-based JavaScript modules.
+
+Run compatible ESP32-S3 firmware with a virtual display and serial input, or try a JavaScript example in the browser.
 
 **[Download ADV-emu 0.0.3 Beta](https://github.com/mdmarinato/adv-emu/releases/download/v0.0.3-beta/adv-emu-0.0.3-beta.zip)**
 
