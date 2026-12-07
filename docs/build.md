@@ -24,6 +24,7 @@ node --test tests/speaker.test.mjs
 | Path | Purpose |
 | --- | --- |
 | [`index.html`](../index.html) and [`css/`](../css/) | Device panel, editor and console |
+| [`assets/velxio/`](../assets/velxio/) | Cardputer ADV artwork and its upstream license |
 | [`src/main.js`](../src/main.js) | Startup, example selection and firmware loop |
 | [`src/board/`](../src/board/) | Board definition and keyboard layout |
 | [`src/hw/`](../src/hw/) and [`src/ui/`](../src/ui/) | Simulated hardware and virtual keyboard |

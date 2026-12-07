@@ -30,9 +30,11 @@ const hw = {
 const M5 = createM5(hw);
 const keypad = renderKeypad($('#keypad'), keyboard);
 
-bindMomentary($('#btn-g0'), () => buttons.set('G0', true), () => buttons.set('G0', false));
-bindMomentary($('#btn-side'), () => buttons.set('SIDE', true), () => buttons.set('SIDE', false));
-$('#board-info').textContent = `${BOARD.name} · ${BOARD.mcu} · ${BOARD.display.width}x${BOARD.display.height}`;
+const g0 = $('#btn-g0');
+const side = $('#btn-side');
+bindMomentary(g0, () => buttons.set('G0', true), () => buttons.set('G0', false));
+bindMomentary(side, () => buttons.set('SIDE', true), () => buttons.set('SIDE', false));
+$('#board-info').textContent = `${BOARD.mcu} · ${BOARD.display.width} × ${BOARD.display.height}`;
 
 // ---- runner ----
 let fw = null;
@@ -64,6 +66,8 @@ function frame() {
   keyboard.update();
   buttons.update();
   keypad.sync();
+  g0.classList.toggle('on', buttons.isPressed('G0'));
+  side.classList.toggle('on', buttons.isPressed('SIDE'));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

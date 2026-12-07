@@ -16,4 +16,4 @@ For unexpected behavior, include your browser version, the example or module you
 
 ## Attribution and use
 
-ADV-EMU is an independent project by mdmarinato. Its browser workflow was inspired by Joakim Eriksson's FM-1 emulator. [fm1-emu](https://github.com/joakimeriksson/fm1-emu)
+ADV-EMU is an independent project by mdmarinato. Its browser workflow was inspired by Joakim Eriksson's FM-1 emulator. The interactive device panel uses the Cardputer ADV artwork from David Montero Crespo's Velxio. [fm1-emu](https://github.com/joakimeriksson/fm1-emu) · [Velxio artwork and license](assets/velxio/README.md)

@@ -15,31 +15,40 @@ export function codeToKey(code) {
 }
 
 export class Keyboard {
-  constructor() { this.down = new Set(); this.prev = new Set(); }
+  constructor() { this.down = new Map(); this.prev = new Set(); }
 
-  press(name) { this.down.add(name); }
-  release(name) { this.down.delete(name); }
+  press(name, input = name) {
+    if (!this.down.has(name)) this.down.set(name, new Set());
+    this.down.get(name).add(input);
+  }
+
+  release(name, input = name) {
+    const inputs = this.down.get(name);
+    if (inputs?.delete(input) && inputs.size === 0) this.down.delete(name);
+  }
 
   // Call once per frame after the firmware loop.
-  update() { this.prev = new Set(this.down); }
+  update() { this.prev = new Set(this.down.keys()); }
 
   isPressed(name) { return this.down.has(name); }
   wasPressed(name) { return this.down.has(name) && !this.prev.has(name); }
   wasReleased(name) { return !this.down.has(name) && this.prev.has(name); }
-  pressedKeys() { return [...this.down]; }
+  pressedKeys() { return [...this.down.keys()]; }
   isShift() { return this.down.has('shift'); }
 
   bindDom(target = window) {
     const inField = e => e.target?.closest?.('textarea,input,select');
     target.addEventListener('keydown', e => {
       if (inField(e)) return;
-      const k = codeToKey(e.code); if (!k) return;
-      e.preventDefault(); this.press(k);
+      const k = codeToKey(e.code);
+      if (!k || (e.code === 'Tab' && e.target?.id !== 'screen')) return;
+      if (e.target?.closest?.('button') && (k === 'enter' || k === 'space')) return;
+      if (e.code !== 'Tab') e.preventDefault();
+      this.press(k, e.code);
     });
     target.addEventListener('keyup', e => {
-      if (inField(e)) return;
-      const k = codeToKey(e.code); if (!k) return;
-      e.preventDefault(); this.release(k);
+      const k = codeToKey(e.code);
+      if (k) this.release(k, e.code);
     });
     target.addEventListener('blur', () => this.down.clear());
   }
