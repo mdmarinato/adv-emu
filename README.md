@@ -1,4 +1,4 @@
-# ADV-EMU for M5Stack Cardputer ADV
+# Web emulator for M5Stack Cardputer ADV
 
 ADV-EMU is a browser simulator for the M5Stack Cardputer ADV. Run the included examples or load JavaScript modules to test display, keyboard, side buttons, speaker and simulated microSD storage.
 
