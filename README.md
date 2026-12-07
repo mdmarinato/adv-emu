@@ -1,55 +1,41 @@
 # ADV-emu
 
-A local web interface for testing ESP32-S3 binaries on a virtual **M5Stack Cardputer ADV**. Maintained by **mdmarinato**.
+ADV-emu runs compatible ESP32-S3 firmware in Espressif QEMU on your computer. Its browser interface shows a virtual M5Stack Cardputer ADV and provides serial input. Little Seed supplies LCD status and audio through its UART bridge.
 
-**[Download ADV-emu 0.0.2 Beta](https://github.com/mdmarinato/adv-emu/releases/tag/v0.0.2-beta)**
+**[Download ADV-emu 0.0.3 Beta](https://github.com/mdmarinato/adv-emu/releases/download/v0.0.3-beta/adv-emu-0.0.3-beta.zip)**
+
+[Release notes](https://github.com/mdmarinato/adv-emu/releases/tag/v0.0.3-beta) · [Windows setup](#run-little-seed-on-windows) · [Development plan](https://github.com/mdmarinato/littleseed/blob/main/PROJECT.md#adv-emu)
 
 ## Run a binary
 
-1. Extract the release ZIP. Install Python 3.12 or later and Espressif QEMU with the `esp32s3` machine. The beta was tested with Espressif QEMU 9.2.2 on Linux. Verify it with `qemu-system-xtensa -machine help`. [Espressif QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
-2. Extract the flash profile for the firmware you want to run. A profile contains `bootloader.bin` and `partitions.bin` from a compatible build. The Little Seed beta includes its profile separately. [Little Seed beta](https://github.com/mdmarinato/littleseed/releases/tag/v0.0.1-beta)
-3. Start the local service from the extracted ADV-emu directory.
-
-   ```sh
-   python3 -m server.run --profile /path/to/flash-profile
-   ```
-
-   Open `http://127.0.0.1:3003/`. Use `--qemu /path/to/qemu-system-xtensa` if QEMU is outside your PATH. On Windows, use `py -3` if Python is installed under that command.
-
-4. Select **ESP32-S3 binary**, open the Little Seed `.bin` and select **Application**, then **Run QEMU**. Enter `kick(techno,130,sub) && kick.cutoff(10-40,20s)` in **Serial command** and press **Send**. The board LCD shows the guest's state, and the browser plays audio from the guest firmware. Click **G0** to stop the kick or **Stop** to power off the QEMU session.
-
-For a merged image, choose **Full flash**. This path can run without `--profile`. The service uses a private 4 MiB or 8 MiB flash image with the standard ESP32-S3 partition-table offset. For application-only uploads, it copies the app bytes into the profile's factory or first OTA partition. The original input file is preserved. QEMU receives a synthetic ADC calibration value in its virtual eFuse storage to boot ESP-IDF builds that expect factory calibration. All processing runs on your machine through loopback.
-
-## Current coverage and next steps
-
-| Area | Current beta |
-| --- | --- |
-| Binary loading | Application and merged images, ESP32-S3 validation, QEMU boot, UART output and input, and session stop |
-| Little Seed bridge | The same firmware binary exports LCD status and mono PCM over UART after a handshake. The virtual keyboard and G0 send input to the guest. |
-| Other firmware | Compatible binaries can boot and use UART. Programs that drive the physical display, keyboard, or audio directly need additional device models. |
-
-1. Verify both beta packages on another machine and test a physical Little Seed install through Launcher.
-2. Model the Cardputer ADV ST7789 display over SPI and TCA8418 keyboard over I²C. Validate with a separate firmware that uses its normal board drivers.
-3. Model I²S and codec output for other firmwares. Compare playback and timing on a physical Cardputer ADV.
-
-## JavaScript examples
-
-Select **JavaScript module**, choose an example and press **Run**. **Open module** accepts `.js`, `.mjs`, or a ZIP containing `main.js`. A module exports `setup(M5)`, `loop(M5)`, or both. The simulated M5 API includes the LCD, keyboard, G0 and SIDE buttons, speaker, browser-backed SD storage, serial output, and IR logging. The example mode can also run on a static HTTP host. [Example modules](firmware/examples/) · [M5 adapter](src/api/m5.js)
-
-## Develop
+Install Python 3.12 or later and an Espressif QEMU build with the `esp32s3` machine. Extract ADV-emu and your firmware's flash profile, then start the service from the ADV-emu folder. [Espressif QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
 
 ```sh
-python3 -m unittest discover -s tests
-node --test tests/speaker.test.mjs
-python3 .github/check-references.py
+python3 -m server.run --profile /path/to/flash-profile
 ```
 
-The board UI is in [src](src/), the backend and flash assembly are in [server](server/), and the checks are in [tests](tests/). When reporting a bug, include the input format, firmware build, QEMU version, and serial output.
+1. Open **http://127.0.0.1:3003/** and select **ESP32-S3 binary**.
+2. Choose **Application** for an app binary with its matching profile or **Full flash** for a merged image.
+3. Select the file and click **Run QEMU**. Use **Serial command** to interact with the firmware. The runner and firmware stay local.
 
-## Attribution
+Pass `--qemu /path/to/qemu-system-xtensa` if the executable is outside your PATH. For a merged image, you can start the service without `--profile`. [Little Seed binary and flash profile](https://github.com/mdmarinato/littleseed/releases/tag/v0.0.2-beta)
 
-- **ADV-emu** is maintained by **mdmarinato** under GPL-3.0-only. [License](LICENSE)
-- **Velxio** by David Montero Crespo provides the unmodified Cardputer ADV artwork under AGPL-3.0-or-later. Its QEMU documentation was a design reference for the local backend. [Original artwork and revision](https://github.com/davidmonterocrespo24/velxio/blob/a7336ecd038c066bec0d33cba4edae4fb727796b/docs/img/boards/cardputer-adv.png) · [Artwork license](assets/velxio/LICENSE) · [Velxio QEMU reference](https://github.com/davidmonterocrespo24/velxio/blob/a7336ecd038c066bec0d33cba4edae4fb727796b/docs/BUILD-QEMU.md)
-- **Espressif QEMU** is an external runtime. [Source and license](https://github.com/espressif/qemu)
-- **JSZip 3.10.1** is loaded from cdnjs for JavaScript ZIP examples under its MIT terms. [Notice](docs/licenses/JSZip-MIT.txt)
-- **Joakim Eriksson's FM-1 emulator** inspired the browser workflow. [FM-1 emulator](https://github.com/joakimeriksson/fm1-emu)
+## Run Little Seed on Windows
+
+Extract the ADV-emu ZIP and Little Seed flash profile ZIP side by side. In PowerShell, run the service from the ADV-emu folder with the Windows QEMU executable.
+
+```powershell
+py -3 -m server.run --profile ..\flash-profile --qemu "C:\path\to\qemu-system-xtensa.exe"
+```
+
+Follow the same browser steps above. The beta was tested on Linux with Espressif QEMU 9.2.2. [Complete Windows walkthrough](https://github.com/mdmarinato/littleseed/blob/main/PROJECT.md#windows-setup-for-adv-emu)
+
+## JavaScript modules
+
+Select **JavaScript module**, choose an example and press **Run**. You can also load a `.js`, `.mjs`, or ZIP containing `main.js`. ZIP import also works offline. [Examples](firmware/examples/) · [M5 adapter](src/api/m5.js)
+
+## Attribution and use
+
+ADV-emu by mdmarinato is distributed under GPL-3.0-only. The board artwork comes from Velxio by David Montero Crespo under AGPL-3.0-or-later. [License](LICENSE) · [Artwork license](assets/velxio/LICENSE) · [Original artwork](https://github.com/davidmonterocrespo24/velxio/blob/a7336ecd038c066bec0d33cba4edae4fb727796b/docs/img/boards/cardputer-adv.png)
+
+Espressif QEMU is an external runtime. JSZip 3.10.1 provides ZIP support. Velxio's QEMU documentation and Joakim Eriksson's FM-1 emulator informed the local runner and browser workflow. [Espressif QEMU](https://github.com/espressif/qemu) · [JSZip notice](docs/licenses/JSZip-MIT.txt) · [Velxio QEMU reference](https://github.com/davidmonterocrespo24/velxio/blob/a7336ecd038c066bec0d33cba4edae4fb727796b/docs/BUILD-QEMU.md) · [FM-1 emulator](https://github.com/joakimeriksson/fm1-emu)

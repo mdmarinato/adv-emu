@@ -48,14 +48,17 @@
         <option value="app">Application</option>
         <option value="flash">Full flash</option>
       </select>
-      <button class="control" type="submit">Run QEMU</button>
+      <button class="control" type="submit" id="binary-run" disabled>Run QEMU</button>
       <button class="control" type="button" id="binary-stop" disabled>Stop</button>
     </form>
     <section id="native-panel" hidden aria-label="Native firmware console">
-      <p class="toolbar" id="binary-status" role="status">Start the local service to run a binary.</p>
+      <div class="toolbar">
+        <button class="control" id="connect-local" type="button" hidden>Connect to local ADV-emu</button>
+        <p id="binary-status" role="status">Start the local service to run a binary.</p>
+      </div>
       <pre id="binary-console" role="log" aria-label="QEMU serial output" tabindex="0"></pre>
       <form class="toolbar" id="serial-input">
-        <input id="serial-command" maxlength="95" autocomplete="off" spellcheck="false" aria-label="Serial command" placeholder="Serial command" disabled>
+        <input id="serial-command" maxlength="255" autocomplete="off" spellcheck="false" aria-label="Serial command" placeholder="Serial command" disabled>
         <button class="control" type="submit" disabled>Send</button>
       </form>
     </section>

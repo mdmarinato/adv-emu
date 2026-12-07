@@ -27,7 +27,7 @@ function ensureJSZip() {
   if (window.JSZip) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.src = new URL('./vendor/jszip-3.10.1.min.js', import.meta.url).href;
     s.onload = resolve;
     s.onerror = () => reject(new Error('Could not load JSZip.'));
     document.head.append(s);

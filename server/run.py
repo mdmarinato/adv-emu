@@ -16,6 +16,14 @@ from server.flash import FLASH_SIZE, ImageError, Profile, build_flash
 
 ROOT = Path(__file__).resolve().parents[1]
 SERIAL_LIMIT = 32768
+PAGES_ORIGIN = "https://mdmarinato.github.io"
+API_METHODS = {
+    "/api/state": "GET",
+    "/api/run/app": "POST",
+    "/api/run/flash": "POST",
+    "/api/input": "POST",
+    "/api/stop": "POST",
+}
 
 
 class Session:
@@ -167,11 +175,44 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
-    def valid_origin(self):
+    def pages_request(self):
+        return (
+            getattr(self.server, "allow_pages", False)
+            and self.headers.get("Origin") == PAGES_ORIGIN
+            and urlsplit(self.path).path in API_METHODS
+        )
+
+    def valid_origin(self, *, api=False):
         port = self.server.server_port
         hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
         origin = self.headers.get("Origin")
-        return self.headers.get("Host") in hosts and (not origin or origin in {f"http://{h}" for h in hosts})
+        return self.headers.get("Host") in hosts and (
+            not origin or origin in {f"http://{h}" for h in hosts}
+            or (api and self.pages_request())
+        )
+
+    def end_headers(self):
+        if urlsplit(self.path).path in API_METHODS:
+            self.send_header("Vary", "Origin")
+            if self.pages_request() and self.valid_origin(api=True):
+                self.send_header("Access-Control-Allow-Origin", PAGES_ORIGIN)
+        super().end_headers()
+
+    def do_OPTIONS(self):
+        path = urlsplit(self.path).path
+        method = self.headers.get("Access-Control-Request-Method")
+        headers = {header.strip().lower() for header in
+                   self.headers.get("Access-Control-Request-Headers", "").split(",") if header.strip()}
+        if (not self.pages_request() or not self.valid_origin(api=True)
+                or method != API_METHODS[path] or headers - {"content-type"}):
+            self.reply(403, {"error": "This origin or API request is not allowed."})
+            return
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Methods", method)
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        if self.headers.get("Access-Control-Request-Private-Network") == "true":
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.end_headers()
 
     def reply(self, status, payload):
         body = json.dumps(payload).encode()
@@ -183,9 +224,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if not self.valid_origin():
-            self.reply(403, {"error": "Open ADV-emu on localhost."})
-        elif urlsplit(self.path).path == "/api/state":
+        path = urlsplit(self.path).path
+        if not self.valid_origin(api=path == "/api/state"):
+            self.reply(403, {"error": "Open ADV-emu on localhost or enable GitHub Pages access."})
+        elif path == "/api/state":
             query = urlsplit(self.path).query
             offset = query.removeprefix("audio=")
             if query and not (query.startswith("audio=") and offset.isascii() and offset.isdecimal() and len(offset) < 16):
@@ -218,8 +260,8 @@ class Handler(SimpleHTTPRequestHandler):
             super().log_request(code, size)
 
     def do_POST(self):
-        if not self.valid_origin():
-            self.reply(403, {"error": "Open ADV-emu on localhost."})
+        if not self.valid_origin(api=True):
+            self.reply(403, {"error": "Open ADV-emu on localhost or enable GitHub Pages access."})
             return
         session = self.server.session
         try:
@@ -265,6 +307,7 @@ def main():
     parser.add_argument("--port", type=int, default=3003)
     parser.add_argument("--qemu", default="qemu-system-xtensa")
     parser.add_argument("--profile", type=Path, help="Directory with bootloader.bin and partitions.bin")
+    parser.add_argument("--allow-pages", action="store_true", help=f"Allow the web interface at {PAGES_ORIGIN}")
     args = parser.parse_args()
     try:
         profile = Profile.read(args.profile) if args.profile else None
@@ -274,6 +317,7 @@ def main():
     session = Session(str(Path(qemu).resolve()) if qemu else None, profile)
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.session = session
+        server.allow_pages = args.allow_pages
         print(f"ADV-emu at http://127.0.0.1:{server.server_port}", flush=True)
         if not session.qemu:
             print("QEMU unavailable. The JavaScript runner is still available.", flush=True)

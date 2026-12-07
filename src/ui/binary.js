@@ -1,4 +1,6 @@
 const $ = selector => document.querySelector(selector);
+const pages = location.origin === 'https://mdmarinato.github.io' && location.pathname.startsWith('/adv-emu/');
+const apiBase = pages ? 'http://127.0.0.1:3003' : '';
 
 export function bindBinaryRunner(display, stopModule) {
   const runtime = $('#runtime');
@@ -8,6 +10,8 @@ export function bindBinaryRunner(display, stopModule) {
   const serial = $('#binary-console');
   const serialInput = $('#serial-input');
   const command = $('#serial-command');
+  const connectButton = $('#connect-local');
+  const runButton = $('#binary-run');
   let generation;
   let cursor;
   let audio;
@@ -17,9 +21,10 @@ export function bindBinaryRunner(display, stopModule) {
   let shift = false;
   let lcd;
   let connected = false;
+  let serviceReady = false;
 
   async function request(path, body) {
-    const response = await fetch(path, body === undefined ? {} : {
+    const response = await fetch(apiBase + path, body === undefined ? {} : {
       method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream' },
       body,
@@ -84,12 +89,20 @@ export function bindBinaryRunner(display, stopModule) {
   async function watch() {
     const observed = operation;
     try {
-      if (connected && !pending) {
+      if (connected && serviceReady && !pending) {
         const result = await request(`/api/state${cursor === undefined ? '' : `?audio=${cursor}`}`);
         if (connected && observed === operation) update(result);
       }
     } catch (error) {
-      if (connected && observed === operation) state.textContent = error.message;
+      if (connected && observed === operation) {
+        state.textContent = pages ? 'Local service disconnected. Start it and reconnect.' : error.message;
+        if (pages) {
+          serviceReady = false;
+          runButton.disabled = true;
+          $('#binary-stop').disabled = command.disabled = serialInput.querySelector('button').disabled = true;
+          connectButton.hidden = false;
+        }
+      }
     } finally {
       setTimeout(watch, 110);
     }
@@ -100,6 +113,8 @@ export function bindBinaryRunner(display, stopModule) {
     form.hidden = !connected;
     $('#native-panel').hidden = !connected;
     $('#module-panel').hidden = connected;
+    connectButton.hidden = !connected || !pages || serviceReady;
+    runButton.disabled = !serviceReady;
     if (connected) {
       stopModule();
       display.clear();
@@ -107,7 +122,7 @@ export function bindBinaryRunner(display, stopModule) {
   });
 
   async function change(path, body) {
-    if (pending) return;
+    if (pending || !serviceReady) return;
     pending = true;
     operation++;
     if (path.startsWith('/api/run/')) {
@@ -144,11 +159,32 @@ export function bindBinaryRunner(display, stopModule) {
     change('/api/input', line);
   });
 
-  request('/api/state').then(result => {
-    runtime.value = 'binary';
-    runtime.dispatchEvent(new Event('change'));
-    update(result);
-  }).catch(() => {}).finally(watch);
+  async function connect() {
+    connectButton.disabled = true;
+    if (pages) state.textContent = 'Connecting to the local service…';
+    try {
+      const result = await request('/api/state');
+      if (!Number.isInteger(result.generation) || !Array.isArray(result.audio)) {
+        throw new Error('Unexpected service response.');
+      }
+      serviceReady = true;
+      runtime.value = 'binary';
+      runtime.dispatchEvent(new Event('change'));
+      update(result);
+    } catch {
+      if (pages) state.textContent = 'Start the local service with --allow-pages and allow local network access if prompted.';
+    } finally {
+      connectButton.disabled = false;
+    }
+  }
+
+  if (pages) {
+    state.textContent = 'Start the local service, then connect.';
+    connectButton.addEventListener('click', connect);
+  } else {
+    connect();
+  }
+  watch();
 
   return {
     active: () => connected,
