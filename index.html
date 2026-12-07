@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>ADV-emu · Cardputer ADV</title>
+  <title>ADV-emu · ESP32-S3 firmware testing</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -56,6 +56,7 @@
         <button class="control" id="connect-local" type="button" hidden>Connect to local ADV-emu</button>
         <p id="binary-status" role="status">Start the local service to run a binary.</p>
       </div>
+      <p id="binary-transport">QEMU console uses UART0. The virtual display and audio require the firmware UART bridge.</p>
       <pre id="binary-console" role="log" aria-label="QEMU serial output" tabindex="0"></pre>
       <form class="toolbar" id="serial-input">
         <input id="serial-command" maxlength="255" autocomplete="off" spellcheck="false" aria-label="Serial command" placeholder="Serial command" disabled>

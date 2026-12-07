@@ -7,29 +7,48 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 from tempfile import TemporaryDirectory
 import threading
 from urllib.parse import unquote, urlsplit
 
 from server.flash import FLASH_SIZE, ImageError, Profile, build_flash
+from server import qmp
 
 ROOT = Path(__file__).resolve().parents[1]
 SERIAL_LIMIT = 32768
+CONSOLE_PORTS = {
+    "uart0": ("-serial", "stdio"),
+    "usb-serial-jtag": ("-serial", "null", "-serial", "null", "-serial", "null", "-serial", "stdio"),
+}
 PAGES_ORIGIN = "https://mdmarinato.github.io"
 API_METHODS = {
     "/api/state": "GET",
+    "/api/panel": "GET",
+    "/api/key": "POST",
+    "/api/reset": "POST",
     "/api/run/app": "POST",
     "/api/run/flash": "POST",
     "/api/input": "POST",
     "/api/stop": "POST",
 }
 
+PANEL_KEYS = set("abcdefghijklmnopqrstuvwxyz0123456789") | {
+    "ret", "esc", "up", "down", "left", "right", "backspace", "tab", "spc",
+    "minus", "equal", "bracket_left", "bracket_right", "backslash",
+    "semicolon", "apostrophe", "grave_accent", "comma", "dot", "slash",
+    "menu", "shift", "ctrl", "alt", "alt_r", "f1",
+}
+
 
 class Session:
-    def __init__(self, qemu, profile):
+    def __init__(self, qemu, profile, console="uart0", cardputer=False):
         self.qemu = qemu
         self.profile = profile
+        self.console = console
+        self.cardputer = cardputer
+        self.directory = None
         self.lock = threading.Lock()
         self.lifecycle = threading.Lock()
         self.process = None
@@ -38,6 +57,9 @@ class Session:
         self.audio = deque(maxlen=96)
         self.audio_cursor = 0
         self.generation = 0
+        self.rom_boots = 0
+        self.guest_assertions = 0
+        self.bridge_detected = False
 
     def start(self, data, kind):
         if not self.qemu:
@@ -54,9 +76,11 @@ class Session:
                 efuses[64] = 1  # ESP32-S3 BLK_VERSION_MAJOR, block 2 bit 128
                 (path.parent / "efuse.bin").write_bytes(efuses)
                 self._stop()
+                board = "esp32s3,cardputer-adv=on" if self.cardputer else "esp32s3"
+                monitor = ("-qmp", "unix:qmp.sock,server=on,wait=off") if self.cardputer else ()
                 process = subprocess.Popen([
-                    self.qemu, "-machine", "esp32s3", "-display", "none", "-monitor", "none",
-                    "-serial", "stdio", "-nic", "none", "-drive", "file=flash.bin,if=mtd,format=raw",
+                    self.qemu, "-machine", board, "-display", "none", "-monitor", "none", *monitor,
+                    *CONSOLE_PORTS[self.console], "-nic", "none", "-drive", "file=flash.bin,if=mtd,format=raw",
                     "-drive", "file=efuse.bin,if=none,format=raw,id=efuse",
                     "-global", "driver=nvram.esp32s3.efuse,property=drive,value=efuse",
                 ], cwd=directory.name, stdin=subprocess.PIPE,
@@ -66,11 +90,15 @@ class Session:
                 raise
             with self.lock:
                 self.process = process
+                self.directory = path.parent
                 self.generation += 1
                 self.serial.clear()
                 self.screen = None
                 self.audio.clear()
                 self.audio_cursor = 0
+                self.rom_boots = 0
+                self.guest_assertions = 0
+                self.bridge_detected = False
                 os.set_blocking(process.stdin.fileno(), False)
             threading.Thread(target=self.record, args=(process, directory), daemon=True).start()
 
@@ -103,10 +131,18 @@ class Session:
         del self.serial[:max(0, len(self.serial) - SERIAL_LIMIT)]
 
     def record_line(self, process, line):
-        if line.rstrip(b"\r") == b"ADVEMU READY 1":
+        if line.startswith(b"ESP-ROM:esp32s3-"):
+            self.rom_boots += 1
+            self.bridge_detected = False
             self.screen = None
             self.audio.clear()
-            self.append_serial(b"Little Seed UART bridge detected.\n")
+        elif line.lstrip().startswith(b"assert failed:"):
+            self.guest_assertions += 1
+        if line.rstrip(b"\r") == b"ADVEMU READY 1":
+            self.bridge_detected = True
+            self.screen = None
+            self.audio.clear()
+            self.append_serial(b"ADV-emu UART bridge detected.\n")
             try:
                 os.write(process.stdin.fileno(), b"ADVEMU START 1\n")
             except OSError as error:
@@ -154,6 +190,12 @@ class Session:
         with self.lifecycle:
             self._stop()
 
+    def monitor(self, operation):
+        with self.lifecycle:
+            if not self.cardputer or self.process is None or self.process.poll() is not None:
+                raise ImageError("Run firmware with the native Cardputer profile first.")
+            return operation(self.directory)
+
     def state(self, audio_from=None):
         with self.lock:
             code = self.process.poll() if self.process else None
@@ -168,6 +210,11 @@ class Session:
                 "exitCode": code,
                 "serial": self.serial.decode("utf-8", errors="replace"),
                 "applicationProfile": self.profile is not None,
+                "romBoots": self.rom_boots,
+                "guestAssertions": self.guest_assertions,
+                "bridgeDetected": self.bridge_detected,
+                "consoleTransport": self.console,
+                "nativePanel": self.cardputer,
             }
 
 
@@ -225,7 +272,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
-        if not self.valid_origin(api=path == "/api/state"):
+        if not self.valid_origin(api=path in ("/api/state", "/api/panel")):
             self.reply(403, {"error": "Open ADV-emu on localhost or enable GitHub Pages access."})
         elif path == "/api/state":
             query = urlsplit(self.path).query
@@ -234,6 +281,18 @@ class Handler(SimpleHTTPRequestHandler):
                 self.reply(400, {"error": "Invalid audio cursor."})
                 return
             self.reply(200, self.server.session.state(int(offset) if query else None))
+        elif path == "/api/panel":
+            try:
+                png = self.server.session.monitor(qmp.panel_png)
+            except (ImageError, OSError, ValueError) as error:
+                self.reply(409, {"error": str(error)})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(png)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(png)
         else:
             super().do_GET()
 
@@ -256,7 +315,7 @@ class Handler(SimpleHTTPRequestHandler):
         return super().send_head()
 
     def log_request(self, code="-", size="-"):
-        if urlsplit(self.path).path != "/api/state":
+        if urlsplit(self.path).path not in ("/api/state", "/api/panel"):
             super().log_request(code, size)
 
     def do_POST(self):
@@ -267,6 +326,22 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             if self.path == "/api/stop":
                 session.stop()
+            elif self.path == "/api/reset":
+                session.monitor(lambda directory: qmp.command(directory, "system_reset"))
+            elif self.path == "/api/key":
+                size = int(self.headers.get("Content-Length", "0"))
+                if self.headers.get_content_type() != "application/octet-stream" or not 0 < size <= 24:
+                    raise ImageError("Send one Cardputer key code.")
+                self.connection.settimeout(2)
+                payload = self.rfile.read(size)
+                if len(payload) != size:
+                    raise ImageError("Incomplete Cardputer key code.")
+                key = payload.decode("ascii")
+                if key not in PANEL_KEYS:
+                    raise ImageError("Unknown Cardputer key code.")
+                session.monitor(lambda directory: qmp.command(directory, "send-key",
+                                keys=[{"type": "qcode", "data": key}],
+                                **{"hold-time": 500 if key == "f1" else 90}))
             elif self.path == "/api/input":
                 if self.headers.get_content_type() != "application/octet-stream":
                     self.reply(415, {"error": "Send plain serial bytes."})
@@ -306,15 +381,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=3003)
     parser.add_argument("--qemu", default="qemu-system-xtensa")
+    parser.add_argument("--console", choices=CONSOLE_PORTS, default="uart0",
+                        help="USB Serial/JTAG requires the ADV-emu QEMU patch")
+    parser.add_argument("--cardputer", action="store_true",
+                        help="Enable the native panel and keypad in the patched QEMU")
     parser.add_argument("--profile", type=Path, help="Directory with bootloader.bin and partitions.bin")
     parser.add_argument("--allow-pages", action="store_true", help=f"Allow the web interface at {PAGES_ORIGIN}")
     args = parser.parse_args()
+    if args.cardputer and (os.name == "nt" or not hasattr(socket, "AF_UNIX")):
+        parser.error("The native Cardputer profile requires a Unix socket host.")
     try:
         profile = Profile.read(args.profile) if args.profile else None
     except (ImageError, OSError) as error:
         parser.error(str(error))
     qemu = shutil.which(args.qemu)
-    session = Session(str(Path(qemu).resolve()) if qemu else None, profile)
+    session = Session(str(Path(qemu).resolve()) if qemu else None, profile, args.console, args.cardputer)
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.session = session
         server.allow_pages = args.allow_pages

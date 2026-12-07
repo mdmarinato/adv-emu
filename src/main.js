@@ -69,7 +69,7 @@ function frame() {
     for (const key of keyboard.pressedKeys()) {
       if (keyboard.wasPressed(key)) binary.key(key);
     }
-    if (buttons.wasPressed('G0')) binary.stopKick();
+    if (buttons.wasPressed('G0')) binary.pressG0();
   }
   keyboard.update();
   buttons.update();
@@ -96,7 +96,10 @@ async function loadSource(text, name) {
 
 $('#run').onclick = () => loadSource($('#code').value, 'editor');
 $('#stop').onclick = () => { stop(); log('■ Stopped'); };
-$('#btn-reset').onclick = () => { if (!binary.active()) { stop(); display.clear(); if (fw) start(); } };
+$('#btn-reset').onclick = () => {
+  if (binary.active()) binary.reset();
+  else { stop(); display.clear(); if (fw) start(); }
+};
 
 $('#file').onchange = async e => {
   const f = e.target.files[0];
