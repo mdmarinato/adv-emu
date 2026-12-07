@@ -1,0 +1,29 @@
+:root { --bg:#16181d; --card:#262a31; --key:#d5d8de; --key-on:#f29a63; --ink:#eceef2; --accent:#f29a63; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+header { display:flex; align-items:baseline; gap:12px; padding:12px 20px; border-bottom:1px solid #333; }
+header h1 { margin:0; font-size:20px; color:var(--accent); }
+header span { opacity:.6; font-size:13px; }
+main { display:grid; grid-template-columns: minmax(320px, 520px) 1fr; gap:20px; padding:20px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+#device { background:var(--card); border-radius:18px; padding:18px; display:flex; flex-direction:column; gap:14px; }
+.screen-wrap { background:#000; border-radius:10px; padding:10px; }
+#screen { width:100%; aspect-ratio:240/135; image-rendering:pixelated; background:#000; display:block; }
+.buttons { display:flex; gap:8px; flex-wrap:wrap; }
+.btn, .toolbar button, .toolbar select { background:#3a3f48; color:var(--ink); border:1px solid #4b515c; border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; user-select:none; touch-action:none; }
+.btn.on { background:var(--key-on); color:#111; }
+.btn small { opacity:.6; }
+
+#keypad { display:flex; flex-direction:column; gap:5px; }
+#keypad .row { display:flex; gap:4px; }
+.key { flex:1 1 0; min-width:0; height:34px; background:var(--key); color:#222; border:none; border-radius:6px; font:600 12px monospace; cursor:pointer; touch-action:none; user-select:none; padding:0; }
+.key.on { background:var(--key-on); }
+.key[data-key="space"] { flex:5 1 0; }
+
+#panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.toolbar .file { background:#3a3f48; border:1px solid #4b515c; border-radius:8px; padding:6px 12px; cursor:pointer; }
+.toolbar .file input { display:none; }
+textarea { flex:1; min-height:360px; background:#0e1014; color:#dfe6ee; border:1px solid #333; border-radius:10px; padding:12px; font:13px/1.5 monospace; resize:vertical; }
+#console { margin:0; min-height:110px; max-height:220px; overflow:auto; background:#0e1014; border:1px solid #333; border-radius:10px; padding:10px; font:12px monospace; color:#9fd29f; white-space:pre-wrap; }

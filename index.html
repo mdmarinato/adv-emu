@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ADV-EMU · Cardputer ADV</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>ADV-EMU</h1>
+  <span id="board-info"></span>
+</header>
+
+<main>
+  <section id="device">
+    <div class="screen-wrap"><canvas id="screen"></canvas></div>
+    <div class="buttons">
+      <button id="btn-g0" class="btn">G0 <small>F1</small></button>
+      <button id="btn-side" class="btn">SIDE <small>F2</small></button>
+      <button id="btn-reset" class="btn">Reset</button>
+    </div>
+    <div id="keypad"></div>
+  </section>
+
+  <section id="panel">
+    <div class="toolbar">
+      <select id="examples"></select>
+      <button id="run">▶ Rodar</button>
+      <button id="stop">■ Parar</button>
+      <label class="file">Abrir .js / .zip<input type="file" id="file" accept=".js,.mjs,.zip"></label>
+    </div>
+    <textarea id="code" spellcheck="false"></textarea>
+    <pre id="console"></pre>
+  </section>
+</main>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
