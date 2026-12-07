@@ -28,5 +28,7 @@ jobs:
             while IFS= read -r -d '' module; do
               node --input-type=module --check < "$module" || exit 1
             done
+      - name: Test ESP32-S3 flash assembly
+        run: python3 -m unittest discover -s tests
       - name: Test the speaker queue
         run: node --test tests/speaker.test.mjs

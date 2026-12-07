@@ -9,6 +9,7 @@ import './peripherals/index.js';
 import { createM5 } from './api/m5.js';
 import { loadFirmwareFromText, loadFirmwareFromFile } from './firmware/loader.js';
 import { renderKeypad, bindMomentary } from './ui/keypad.js';
+import { bindBinaryRunner } from './ui/binary.js';
 
 const $ = s => document.querySelector(s);
 const logEl = $('#console');
@@ -40,6 +41,7 @@ $('#board-info').textContent = `${BOARD.mcu} · ${BOARD.display.width} × ${BOAR
 let fw = null;
 let running = false;
 let loadRevision = 0;
+const binary = bindBinaryRunner(display, stop);
 
 function fail(e) { stop(); log('✖ ' + (e?.stack || e)); }
 function stop() {
@@ -62,6 +64,12 @@ function start() {
 function frame() {
   if (running) {
     try { fw.loop?.(M5); } catch (e) { fail(e); }
+  }
+  if (binary.active()) {
+    for (const key of keyboard.pressedKeys()) {
+      if (keyboard.wasPressed(key)) binary.key(key);
+    }
+    if (buttons.wasPressed('G0')) binary.stopKick();
   }
   keyboard.update();
   buttons.update();
@@ -88,7 +96,7 @@ async function loadSource(text, name) {
 
 $('#run').onclick = () => loadSource($('#code').value, 'editor');
 $('#stop').onclick = () => { stop(); log('■ Stopped'); };
-$('#btn-reset').onclick = () => { stop(); display.clear(); if (fw) start(); };
+$('#btn-reset').onclick = () => { if (!binary.active()) { stop(); display.clear(); if (fw) start(); } };
 
 $('#file').onchange = async e => {
   const f = e.target.files[0];

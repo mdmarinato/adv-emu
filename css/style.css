@@ -191,7 +191,7 @@ textarea:focus-visible, #console:focus-visible { outline-offset: -2px; }
   font-size: .82rem;
 }
 
-#console {
+#console, #binary-console {
   min-height: 88px;
   max-height: 210px;
   margin: 0;
@@ -207,3 +207,7 @@ textarea:focus-visible, #console:focus-visible { outline-offset: -2px; }
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); }
 }
+
+[hidden] { display: none !important; }
+#binary-status { margin: 0; }
+#serial-command { flex: 1; min-width: 8rem; }

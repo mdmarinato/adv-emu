@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>ADV-emu · Cardputer ADV</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -36,9 +37,31 @@
   <section id="panel" aria-labelledby="firmware-heading">
     <div class="section-bar">
       <h2 id="firmware-heading">Firmware</h2>
-      <label class="file control">Open file<input type="file" id="file" accept=".js,.mjs,.zip" aria-label="Open JavaScript module or firmware ZIP"></label>
+      <select id="runtime" class="control" aria-label="Firmware runtime">
+        <option value="module">JavaScript module</option>
+        <option value="binary">ESP32-S3 binary</option>
+      </select>
     </div>
+    <form class="toolbar" id="binary-firmware" hidden>
+      <label class="file control">Open binary<input type="file" id="binary-file" accept=".bin" aria-label="Open ESP32-S3 binary" required></label>
+      <select id="binary-format" aria-label="Binary format">
+        <option value="app">Application</option>
+        <option value="flash">Full flash</option>
+      </select>
+      <button class="control" type="submit">Run QEMU</button>
+      <button class="control" type="button" id="binary-stop" disabled>Stop</button>
+    </form>
+    <section id="native-panel" hidden aria-label="Native firmware console">
+      <p class="toolbar" id="binary-status" role="status">Start the local service to run a binary.</p>
+      <pre id="binary-console" role="log" aria-label="QEMU serial output" tabindex="0"></pre>
+      <form class="toolbar" id="serial-input">
+        <input id="serial-command" maxlength="95" autocomplete="off" spellcheck="false" aria-label="Serial command" placeholder="Serial command" disabled>
+        <button class="control" type="submit" disabled>Send</button>
+      </form>
+    </section>
+    <div id="module-panel">
     <div class="toolbar">
+      <label class="file control">Open module<input type="file" id="file" accept=".js,.mjs,.zip" aria-label="Open JavaScript module or firmware ZIP"></label>
       <label for="examples">Example</label>
       <select id="examples"></select>
       <button id="run" class="control" type="button">▶ Run</button>
@@ -47,6 +70,7 @@
     <textarea id="code" spellcheck="false" aria-label="JavaScript firmware editor"></textarea>
     <h3 id="serial-heading">Serial console</h3>
     <pre id="console" role="log" aria-labelledby="serial-heading" tabindex="0"></pre>
+    </div>
   </section>
 </main>
 
