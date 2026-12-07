@@ -28,3 +28,5 @@ jobs:
             while IFS= read -r -d '' module; do
               node --input-type=module --check < "$module" || exit 1
             done
+      - name: Test the speaker queue
+        run: node --test tests/speaker.test.mjs

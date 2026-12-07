@@ -9,12 +9,14 @@ ADV-EMU uses HTML, CSS and JavaScript modules served directly from the repositor
 3. Run `buttons_test.js` and press F1. Check for `G0 pressed` in the console.
 4. Run `storage_test.js`. Press S to write the test file and R to read it back.
 5. Run `sound_test.js` and press Space to play a tone.
-6. Use **Open .js, .mjs or .zip** to load a standalone module. For ZIP verification, put the module in `main.js`.
+6. Run `pcm_synth.js` and play **A S D F G H J K**. Hold a note, then press **Stop** to check that playback stops. Press **Reset** and check that the example starts again.
+7. Use **Open .js, .mjs or .zip** to load a standalone module. For ZIP verification, put the module in `main.js`.
 
-Run the Markdown link check from the repository root:
+Run the documentation and speaker checks from the repository root:
 
 ```sh
 python3 .github/check-references.py
+node --test tests/speaker.test.mjs
 ```
 
 ## Source layout

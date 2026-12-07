@@ -37,12 +37,17 @@ $('#board-info').textContent = `${BOARD.name} · ${BOARD.mcu} · ${BOARD.display
 // ---- runner ----
 let fw = null;
 let running = false;
+let loadRevision = 0;
 
-function fail(e) { running = false; log('✖ ' + (e?.stack || e)); }
-function stop() { running = false; }
+function fail(e) { stop(); log('✖ ' + (e?.stack || e)); }
+function stop() {
+  loadRevision++;
+  running = false;
+  hw.speaker.stop();
+}
 function start() {
   if (!fw) return log('No firmware loaded.');
-  running = false;
+  stop();
   try {
     display.clear();
     fw.setup?.(M5);
@@ -65,8 +70,16 @@ requestAnimationFrame(frame);
 
 // ---- UI ----
 async function loadSource(text, name) {
-  try { fw = await loadFirmwareFromText(text); log(`Loaded: ${name}`); start(); }
-  catch (e) { fail(e); }
+  const revision = ++loadRevision;
+  try {
+    const module = await loadFirmwareFromText(text);
+    if (revision !== loadRevision) return;
+    fw = module;
+    log(`Loaded: ${name}`);
+    start();
+  } catch (e) {
+    if (revision === loadRevision) fail(e);
+  }
 }
 
 $('#run').onclick = () => loadSource($('#code').value, 'editor');
@@ -76,21 +89,23 @@ $('#btn-reset').onclick = () => { stop(); display.clear(); if (fw) start(); };
 $('#file').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
+  e.target.value = '';
+  const revision = ++loadRevision;
   try {
-    if (/\.zip$/i.test(f.name)) {
-      fw = await loadFirmwareFromFile(f);
-    } else {
-      const text = await f.text();
-      $('#code').value = text;
-      fw = await loadFirmwareFromText(text);
-    }
+    const text = /\.zip$/i.test(f.name) ? null : await f.text();
+    if (revision !== loadRevision) return;
+    const module = text === null ? await loadFirmwareFromFile(f) : await loadFirmwareFromText(text);
+    if (revision !== loadRevision) return;
+    if (text !== null) $('#code').value = text;
+    fw = module;
     log(`Loaded: ${f.name}`);
     start();
-  } catch (err) { fail(err); }
-  e.target.value = '';
+  } catch (err) {
+    if (revision === loadRevision) fail(err);
+  }
 };
 
-const EXAMPLES = ['hello.js', 'keyboard_test.js', 'buttons_test.js', 'sound_test.js', 'storage_test.js'];
+const EXAMPLES = ['hello.js', 'keyboard_test.js', 'buttons_test.js', 'sound_test.js', 'pcm_synth.js', 'storage_test.js'];
 const sel = $('#examples');
 for (const f of EXAMPLES) sel.append(new Option(f, f));
 async function openExample(name) {
