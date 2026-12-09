@@ -2,11 +2,11 @@
 
 Test ESP32-S3 firmware locally with Espressif QEMU. The Cardputer ADV profile adds a native LCD and keyboard to the browser interface.
 
-[Download v0.5.2](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.2) · [Project status](PROJECT.md)
+[Download ADV-emu](https://github.com/mdmarinato/adv-emu/releases/latest) · [Project status](PROJECT.md)
 
 <a name="run-a-binary"></a>
 
-## Run a binary
+## Quick start
 
 Install Python 3.12 or later. On Debian 13 x86-64, download the ADV-emu ZIP and the prebuilt QEMU archive from the release. Extract the archive next to `server/` inside the unzipped ADV-emu directory.
 
@@ -16,31 +16,25 @@ python3 -m server.run --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtens
   --cardputer --console usb-serial-jtag
 ```
 
-Open **http://127.0.0.1:3003/** and choose **ESP32-S3 binary**. Upload a merged image as **Full flash**. For **Application**, start the service with `--profile /path/to/profile` containing the matching `bootloader.bin` and `partitions.bin`.
+Open **http://127.0.0.1:3003/** and choose **ESP32-S3 binary**.
+
+| Input | How to load it |
+| --- | --- |
+| Merged ESP32-S3 image | Select **Full flash**. |
+| Application binary | Select **Application** and start the service with `--profile /path/to/profile` containing the matching `bootloader.bin` and `partitions.bin`. |
+| JavaScript module | Choose **JavaScript module** in the browser panel. [Examples](firmware/examples/) |
 
 For a first run, use the official `Launcher-m5stack-cardputer.bin` from Launcher 3.0.0 as **Full flash**. Click **G0**, focus the LCD, then press **Right**, **Left** and **Down**. The virtual **ok** key opens Partition Manager. [Official Launcher release](https://github.com/bmorcelli/Launcher/releases/tag/3.0.0)
 
 For stock Espressif QEMU, start with `python3 -m server.run` and pass `--qemu` if needed. Stock QEMU uses UART0 by default. With the native profile, use `--console uart0` for firmware that uses that console. QEMU runs locally with either the bundled browser interface or the hosted interface with `--allow-pages`. [Stock QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md) · [Hosted interface](https://mdmarinato.github.io/adv-emu/)
 
-## Build QEMU
+<a name="build-qemu"></a>
 
-The release includes the patched QEMU source and its build inputs. The patch also applies to Espressif QEMU revision `7411393a2f61e6f0b05af00276d30780769e0839` from `esp-develop-9.2.2-20261109`. [QEMU patch](qemu/esp32s3-cardputer.patch) · [Upstream source](https://github.com/espressif/qemu/tree/7411393a2f61e6f0b05af00276d30780769e0839)
+## Verify and contribute
 
-On Debian 13, install the build dependencies, then run these commands from the extracted QEMU source directory.
+Use the released QEMU and official Launcher image to reproduce the Cardputer ADV boot, display and keypad checks. The hosted interface connects to QEMU running on your computer.
 
-```sh
-sudo apt install build-essential git python3-venv meson pkg-config ninja-build \
-  libglib2.0-dev libpixman-1-dev libfdt-dev libgcrypt20-dev libslirp-dev \
-  libgnutls28-dev libcurl4-openssl-dev libzstd-dev zlib1g-dev
-mkdir -p build
-cd build
-../configure --prefix="$PWD/install" --target-list=xtensa-softmmu --disable-docs \
-  --disable-gtk --disable-sdl --disable-vnc --disable-tools --disable-guest-agent \
-  --disable-libnfs --disable-capstone --enable-slirp --enable-gcrypt --enable-fdt=system
-ninja install
-```
-
-Point `--qemu` to the installed `bin/qemu-system-xtensa` and enable `--cardputer` for the native profile.
+[Project status and verification](PROJECT.md) · [Build QEMU](docs/build-qemu.md)
 
 <a name="javascript-modules"></a>
 
