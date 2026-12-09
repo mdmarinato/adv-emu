@@ -2,11 +2,13 @@
 
 Test ESP32-S3 firmware locally with Espressif QEMU. The Cardputer ADV profile adds a native LCD and keyboard to the browser interface.
 
-[Download ADV-emu](https://github.com/mdmarinato/adv-emu/releases/latest) · [Project status](PROJECT.md)
+[Download ADV-emu and QEMU for Debian 13 x86-64](https://github.com/mdmarinato/adv-emu/releases/latest) · [Project status](PROJECT.md)
 
 <a name="run-a-binary"></a>
 
 ## Quick start
+
+QEMU runs on your computer. You can control it with the bundled interface or connect the [hosted interface](https://mdmarinato.github.io/adv-emu/) to your local runner using `--allow-pages`.
 
 Install Python 3.12 or later. On Debian 13 x86-64, download the ADV-emu ZIP and the prebuilt QEMU archive from the release. Extract the archive next to `server/` inside the unzipped ADV-emu directory.
 

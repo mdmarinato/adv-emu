@@ -18,6 +18,8 @@ python3 -m server.probe Launcher-m5stack-cardputer.bin --cardputer --console usb
 
 ## Next
 
+Verify the release ZIP and QEMU archive on a clean Debian 13 x86-64 install. Use the official Launcher image and record boot, LCD output, keypad input and reset.
+
 Extend the native board profile with SD storage, the audio codec, Wi-Fi and expansion I/O. Test more official firmware images with keyboard and display traces. Verify and package the native build for additional host platforms.
 
 [Setup](README.md) · [QEMU patch](qemu/esp32s3-cardputer.patch)
