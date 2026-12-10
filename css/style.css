@@ -39,6 +39,7 @@ button { cursor: pointer; }
   letter-spacing: .08em;
 }
 
+.masthead nav { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: flex-end; }
 .masthead a, .device-footer a { font-size: .8rem; }
 
 main {

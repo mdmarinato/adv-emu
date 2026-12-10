@@ -2,7 +2,7 @@
 
 Test ESP32-S3 firmware locally with Espressif QEMU. The Cardputer ADV profile adds a native LCD and keyboard to the browser interface.
 
-[Download ADV-emu](https://github.com/mdmarinato/adv-emu/releases/latest) · [Project status](PROJECT.md)
+[Download ADV-emu](https://github.com/mdmarinato/adv-emu/releases/latest) · [Hosted interface](https://mdmarinato.github.io/adv-emu/) · [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) · [Project status](PROJECT.md)
 
 <a name="run-a-binary"></a>
 
@@ -41,6 +41,8 @@ Use the released QEMU and official Launcher image to reproduce the Cardputer ADV
 ## JavaScript modules
 
 Choose **JavaScript module** in the browser panel. Run an example or load a `.js`, `.mjs` or ZIP with `main.js`. [Examples](firmware/examples/) · [M5 adapter](src/api/m5.js)
+
+The littleseed browser demo runs its sequencer and drone engine in WebAssembly with the ADV-emu panel. The same HTML is available as an offline download from littleseed. [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) · [littleseed project](https://github.com/mdmarinato/littleseed)
 
 ## Attribution and use
 
