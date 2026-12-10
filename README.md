@@ -44,7 +44,7 @@ Use the released QEMU and official Launcher image to reproduce the Cardputer ADV
 
 Choose **JavaScript module** in the browser panel. Run an example or load a `.js`, `.mjs` or ZIP with `main.js`. [Examples](firmware/examples/) · [M5 adapter](src/api/m5.js)
 
-The littleseed browser demo runs its sequencer and drone engine in WebAssembly with the ADV-emu panel. The same HTML is available as an offline download from littleseed. [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) · [littleseed project](https://github.com/mdmarinato/littleseed)
+The browser demo runs the littleseed v0.3.0 preview in WebAssembly with the ADV-emu panel. It includes numbered groove recipes, two additive drones and lead and pad waveforms. Download the same HTML from the header or the release. [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) · [littleseed v0.3.0](https://github.com/mdmarinato/littleseed/releases/tag/v0.3.0)
 
 ## Attribution and use
 
