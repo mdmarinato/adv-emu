@@ -2,13 +2,13 @@
 
 Test ESP32-S3 firmware locally with Espressif QEMU. The Cardputer ADV profile adds a native LCD and keyboard to the browser interface.
 
-[Download ADV-emu and QEMU for Debian 13 x86-64](https://github.com/mdmarinato/adv-emu/releases/latest) · [Project status](PROJECT.md)
+[Download ADV-emu](https://github.com/mdmarinato/adv-emu/releases/latest) · [Hosted interface](https://mdmarinato.github.io/adv-emu/) · [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) · [Project status](PROJECT.md)
 
 <a name="run-a-binary"></a>
 
 ## Quick start
 
-QEMU runs on your computer. You can control it with the bundled interface or connect the [hosted interface](https://mdmarinato.github.io/adv-emu/) to your local runner using `--allow-pages`.
+Use the bundled interface or start the local runner with `--allow-pages` to connect from the hosted interface. [Hosted interface](https://mdmarinato.github.io/adv-emu/)
 
 Install Python 3.12 or later. On Debian 13 x86-64, download the ADV-emu ZIP and the prebuilt QEMU archive from the release. Extract the archive next to `server/` inside the unzipped ADV-emu directory.
 
@@ -28,7 +28,7 @@ Open **http://127.0.0.1:3003/** and choose **ESP32-S3 binary**.
 
 For a first run, use the official `Launcher-m5stack-cardputer.bin` from Launcher 3.0.0 as **Full flash**. Click **G0**, focus the LCD, then press **Right**, **Left** and **Down**. The virtual **ok** key opens Partition Manager. [Official Launcher release](https://github.com/bmorcelli/Launcher/releases/tag/3.0.0)
 
-For stock Espressif QEMU, start with `python3 -m server.run` and pass `--qemu` if needed. Stock QEMU uses UART0 by default. With the native profile, use `--console uart0` for firmware that uses that console. QEMU runs locally with either the bundled browser interface or the hosted interface with `--allow-pages`. [Stock QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md) · [Hosted interface](https://mdmarinato.github.io/adv-emu/)
+For stock Espressif QEMU, start with `python3 -m server.run` and pass `--qemu` if needed. Stock QEMU uses UART0 by default. With the native profile, use `--console uart0` for firmware that uses that console. [Stock QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
 
 <a name="build-qemu"></a>
 
@@ -43,6 +43,8 @@ Use the released QEMU and official Launcher image to reproduce the Cardputer ADV
 ## JavaScript modules
 
 Choose **JavaScript module** in the browser panel. Run an example or load a `.js`, `.mjs` or ZIP with `main.js`. [Examples](firmware/examples/) · [M5 adapter](src/api/m5.js)
+
+The littleseed browser demo runs its sequencer and drone engine in WebAssembly with the ADV-emu panel. The same HTML is available as an offline download from littleseed. [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) · [littleseed project](https://github.com/mdmarinato/littleseed)
 
 ## Attribution and use
 
