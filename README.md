@@ -8,6 +8,8 @@ Test ESP32-S3 firmware locally with Espressif QEMU. The Cardputer ADV profile ad
 
 ## Quick start
 
+Use the bundled interface or start the local runner with `--allow-pages` to connect from the hosted interface. [Hosted interface](https://mdmarinato.github.io/adv-emu/)
+
 Install Python 3.12 or later. On Debian 13 x86-64, download the ADV-emu ZIP and the prebuilt QEMU archive from the release. Extract the archive next to `server/` inside the unzipped ADV-emu directory.
 
 ```sh
@@ -26,7 +28,7 @@ Open **http://127.0.0.1:3003/** and choose **ESP32-S3 binary**.
 
 For a first run, use the official `Launcher-m5stack-cardputer.bin` from Launcher 3.0.0 as **Full flash**. Click **G0**, focus the LCD, then press **Right**, **Left** and **Down**. The virtual **ok** key opens Partition Manager. [Official Launcher release](https://github.com/bmorcelli/Launcher/releases/tag/3.0.0)
 
-For stock Espressif QEMU, start with `python3 -m server.run` and pass `--qemu` if needed. Stock QEMU uses UART0 by default. With the native profile, use `--console uart0` for firmware that uses that console. QEMU runs locally with either the bundled browser interface or the hosted interface with `--allow-pages`. [Stock QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md) · [Hosted interface](https://mdmarinato.github.io/adv-emu/)
+For stock Espressif QEMU, start with `python3 -m server.run` and pass `--qemu` if needed. Stock QEMU uses UART0 by default. With the native profile, use `--console uart0` for firmware that uses that console. [Stock QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
 
 <a name="build-qemu"></a>
 

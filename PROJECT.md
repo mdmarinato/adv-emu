@@ -1,6 +1,8 @@
 # ADV-emu project status
 
-## v0.5.2
+## v0.5.3
+
+The runner ZIP includes the littleseed WebAssembly demo. The interface offers a link to play it and another to download the same HTML. The prebuilt QEMU and patched QEMU source match the v0.5.2 archives. [ADV-emu release](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.3) · [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/)
 
 The Cardputer ADV profile uses Espressif QEMU 9.2.2, revision `7411393a2f61e6f0b05af00276d30780769e0839`. The firmware drives the ST7789 LCD over SPI and reads the TCA8418 keypad over I²C. G0 uses GPIO0. The profile provides USB Serial/JTAG and an RTC SAR ADC with a fixed battery reading. The browser displays the guest framebuffer and sends keys through the local runner.
 
@@ -17,6 +19,8 @@ python3 -m server.probe Launcher-m5stack-cardputer.bin --cardputer --console usb
 ```
 
 ## Next
+
+Verify the release ZIP and QEMU archive on a clean Debian 13 x86-64 install. Use the official Launcher image and record boot, LCD output, keypad input and reset.
 
 Extend the native board profile with SD storage, the audio codec, Wi-Fi and expansion I/O. Test more official firmware images with keyboard and display traces. Verify and package the native build for additional host platforms.
 
