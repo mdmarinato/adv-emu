@@ -7,6 +7,10 @@ on:
         description: Existing draft release tag
         required: true
         type: string
+      qemu_from:
+        description: Published tag to reuse QEMU archives from when the build inputs match
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -18,16 +22,33 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ inputs.tag }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Package the local runner
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
+          QEMU_TAG: ${{ inputs.qemu_from }}
         run: |
+          set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta)?$ ]]
           [[ "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" == true ]]
           name="adv-emu-${RELEASE_TAG#v}"
           git archive --format=zip --prefix="$name/" --output="$name.zip" HEAD \
             README.md PROJECT.md LICENSE index.html css src server qemu firmware/examples assets docs littleseed
-          sha256sum "$name.zip" > SHA256SUMS.txt
-          gh release upload "$RELEASE_TAG" --clobber "$name.zip" SHA256SUMS.txt
+          archives=("$name.zip")
+          if [[ -n "$QEMU_TAG" ]]; then
+            [[ "$QEMU_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta)?$ ]]
+            [[ "$(gh release view "$QEMU_TAG" --json isDraft --jq .isDraft)" == false ]]
+            git diff --exit-code "refs/tags/$QEMU_TAG" HEAD -- qemu
+            qemu_archives=(qemu-cardputer-linux-x86-64.tar.gz qemu-cardputer-source.tar.gz)
+            gh release download "$QEMU_TAG" --dir build/previous \
+              --pattern SHA256SUMS.txt --pattern "${qemu_archives[0]}" --pattern "${qemu_archives[1]}"
+            for archive in "${qemu_archives[@]}"; do
+              (cd build/previous && awk -v file="$archive" '$2 == file' SHA256SUMS.txt | sha256sum -c)
+              mv "build/previous/$archive" "$archive"
+            done
+            archives+=("${qemu_archives[@]}")
+          fi
+          sha256sum "${archives[@]}" > SHA256SUMS.txt
+          gh release upload "$RELEASE_TAG" --clobber "${archives[@]}" SHA256SUMS.txt
