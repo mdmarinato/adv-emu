@@ -1,0 +1,25 @@
+name: Hosted interface and littleseed
+on:
+  schedule:
+    - cron: '9,24,39,54 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check the public interface and demo
+        run: |
+          if ! python3 scripts/check_live.py; then
+            sleep 60
+            python3 scripts/check_live.py
+          fi
