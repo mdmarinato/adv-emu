@@ -2,13 +2,13 @@
 
 [Hosted interface](https://mdmarinato.github.io/adv-emu/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
-## 0.5.6
+## 0.5.6 · 2026-12-15
 
 - Aligned JavaScript controls with the board. G0 maps to F1 and `M5.BtnA`. Removed the extra SIDE button, F2 binding and `M5.BtnB`.
 - Updated the button and sound examples. For a second input in a custom module, use a keyboard key such as `M5.Keyboard.wasKeyPressed('space')`.
 - Kept the native QEMU profile and both QEMU archives unchanged.
 
-[Release notes](downloads/v0.5.6/README.md) · [Downloads](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6)
+[Release notes](downloads/v0.5.6/README.md) · [Checksums](downloads/v0.5.6/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6)
 
 ## 0.5.5 · 2026-12-15
 

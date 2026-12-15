@@ -10,6 +10,12 @@ Tested on Debian 13 x86-64 and Chromium with the unmodified Launcher 3.0.0 merge
 
 Launcher image SHA-256 `de1f3f285f9873e4cc083c6e11281e610acfed4049e9b8381b2c752a4dc4adee`. The merged image has an 8 MiB flash layout with the bootloader at `0x0`, the partition table at `0x8000` and the application at `0x10000`.
 
+## Release verification
+
+On Debian 13 x86-64 with Python 3.12 and Chromium, all four [0.5.6 packages](downloads/v0.5.6/SHA256SUMS.txt) passed SHA-256 verification. The ZIP and tar.gz runner trees were identical. With the published ZIP and QEMU runtime, Launcher 3.0.0 entered the menu on G0. Right moved the selection from OTA to WUI. Reset produced a second ROM boot with no guest assertions. This was a local check with the missing libfdt runtime supplied separately. A clean installation remains on the roadmap.
+
+The browser tests also exercised the JavaScript timer, G0 by pointer and F1, the unbound F2 key and the sound example. Audio calls were tested programmatically. Speaker output was not measured.
+
 To capture the local boot log and LCD checksum, use the released QEMU binary.
 
 ```sh
