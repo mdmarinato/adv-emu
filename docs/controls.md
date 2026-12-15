@@ -22,7 +22,3 @@ Load only trusted code. A module exports `setup(M5)`, `loop(M5)` or both.
 ## ESP32-S3 binaries
 
 [Start the local runner](install.md#start-the-local-runner), choose **ESP32-S3 binary**, select the image type and use **Open binary** and **Run QEMU**. Focus the display before typing. **G0** maps to F1. The native profile supports the LCD and keypad. See [verification and limits](../PROJECT.md) for the tested firmware.
-
-## littleseed
-
-The browser demo runs the littleseed v0.3.0 preview in WebAssembly with the ADV-emu panel. It includes numbered groove recipes, two additive drones and lead and pad waveforms. Download the same HTML from the header or extract `littleseed/index.html` from either runner package. [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) · [littleseed v0.3.0](https://github.com/mdmarinato/littleseed/releases/tag/v0.3.0)

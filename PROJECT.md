@@ -2,7 +2,7 @@
 
 ## v0.5.5
 
-The [release](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5) retains the v0.5.4 runner code, QEMU archives and littleseed v0.3.0 demo. [Install and verify](docs/install.md) · [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/)
+The [release](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5) retains the v0.5.4 runner code and QEMU archives. [Install and verify](docs/install.md)
 
 The Cardputer ADV profile uses Espressif QEMU 9.2.2, revision `7411393a2f61e6f0b05af00276d30780769e0839`. The firmware drives the ST7789 LCD over SPI and reads the TCA8418 keypad over I²C. G0 uses GPIO0. The profile provides USB Serial/JTAG and an RTC SAR ADC with a fixed battery reading. The browser displays the guest framebuffer and sends keys through the local runner.
 

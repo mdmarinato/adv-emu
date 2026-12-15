@@ -19,6 +19,6 @@ The automated tests check flash assembly, boot evidence, local access rules, Jav
 
 ## Public checks
 
-Run `python3 scripts/check_live.py` with curl installed from the current main checkout. The [scheduled monitor](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml) compares the hosted interface, style sheet, artwork, entry module, first example and littleseed HTML against the repository. It retries after a failure. Check the Pages deployment and caches if the served bytes differ.
+Run `python3 scripts/check_live.py` with curl installed from the current main checkout. The [scheduled monitor](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml) compares the hosted interface, style sheet, artwork, entry module and six examples against the repository. It retries after a failure. Check the Pages deployment and caches if the served bytes differ.
 
 A passing badge describes the last run. GitHub can delay scheduled checks. These checks do not exercise a visitor's local QEMU, audio output or firmware.
