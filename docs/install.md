@@ -8,11 +8,11 @@ The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript ex
 
 ## Verify the download
 
-From [release 0.5.5](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5), download these files into an empty directory.
+From [release 0.5.6](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6), download these files into an empty directory.
 
 | File | Purpose |
 | --- | --- |
-| `adv-emu-0.5.5.zip` or `adv-emu-0.5.5.tar.gz` | Local runner, interface, examples, documentation and tests |
+| `adv-emu-0.5.6.zip` or `adv-emu-0.5.6.tar.gz` | Local runner, interface, examples, documentation and tests |
 | `qemu-cardputer-linux-x86-64.tar.gz` | Native Cardputer ADV runtime for Debian 13 x86-64 |
 | `qemu-cardputer-source.tar.gz` | Optional matching [QEMU source and build inputs](build-qemu.md) |
 | `SHA256SUMS.txt` | SHA-256 hashes for the four named packages |
@@ -21,11 +21,11 @@ On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file
 
 ## Start the local runner
 
-On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.5.tar.gz`.
+On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.6.tar.gz`.
 
 ```sh
-unzip adv-emu-0.5.5.zip
-cd adv-emu-0.5.5
+unzip adv-emu-0.5.6.zip
+cd adv-emu-0.5.6
 tar -xzf ../qemu-cardputer-linux-x86-64.tar.gz
 ```
 

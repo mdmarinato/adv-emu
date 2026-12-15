@@ -1,8 +1,8 @@
 # ADV-emu project status
 
-## v0.5.5
+## v0.5.6
 
-The [release](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5) retains the v0.5.4 runner code and QEMU archives. [Install and verify](docs/install.md)
+The [release](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6) keeps the v0.5.4 native runner and QEMU archives. The JavaScript profile now exposes one user button, G0, matching the [official schematic](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Sch_M5CardputerAdv_v1.0_2025_06_20_17_19_58.pdf) and [M5Cardputer API](https://github.com/m5stack/M5Cardputer/blob/master/src/M5Cardputer.h). [Install and verify](docs/install.md)
 
 The Cardputer ADV profile uses Espressif QEMU 9.2.2, revision `7411393a2f61e6f0b05af00276d30780769e0839`. The firmware drives the ST7789 LCD over SPI and reads the TCA8418 keypad over I²C. G0 uses GPIO0. The profile provides USB Serial/JTAG and an RTC SAR ADC with a fixed battery reading. The browser displays the guest framebuffer and sends keys through the local runner.
 

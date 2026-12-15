@@ -18,7 +18,6 @@ export function createM5(hw) {
       }),
     },
     BtnA: { isPressed: () => bt.isPressed('G0'), wasPressed: () => bt.wasPressed('G0') },
-    BtnB: { isPressed: () => bt.isPressed('SIDE'), wasPressed: () => bt.wasPressed('SIDE') },
     Speaker: hw.speaker,
     Sd: hw.storage,
     Serial: {

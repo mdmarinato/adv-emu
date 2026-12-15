@@ -1,8 +1,8 @@
-// Side buttons G0 and SIDE map to F1 and F2 on the host keyboard.
-const MAP = { F1: 'G0', F2: 'SIDE' };
+// The Cardputer ADV user button is wired to GPIO0.
+const MAP = { F1: 'G0' };
 
 export class Buttons {
-  constructor() { this.state = { G0: false, SIDE: false }; this.prev = { G0: false, SIDE: false }; }
+  constructor() { this.state = { G0: false }; this.prev = { G0: false }; }
   set(name, v) { this.state[name] = !!v; }
   update() { this.prev = { ...this.state }; }
   isPressed(n) { return !!this.state[n]; }
