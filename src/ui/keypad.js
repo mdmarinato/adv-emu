@@ -1,6 +1,12 @@
 // Render the on-screen keypad using the same state as the physical keyboard.
 import { KEY_LAYOUT, KEY_LABELS } from '../board/cardputer-adv.js';
 
+// Secondary markings on the ADV are legends, not separate switches.
+const legends = new Map([
+  ['`', 'esc'], [';', '▲'], [',', '◄'], ['.', '▼'], ['/', '►'],
+  ['enter', '↵'], ['del', '←'], ['space', '␣'],
+]);
+
 export function bindMomentary(el, down, up) {
   let releaseFrame = 0;
   let pointerId = null;
@@ -46,6 +52,10 @@ export function renderKeypad(root, kb) {
       b.className = 'key';
       b.dataset.key = k;
       b.setAttribute('aria-label', k === 'space' ? 'Space' : KEY_LABELS[k] ?? k.toUpperCase());
+      if (legends.has(k)) {
+        b.textContent = legends.get(k);
+        b.title = b.getAttribute('aria-label') + ' · ' + b.textContent;
+      }
       bindMomentary(b, () => kb.press(k), () => kb.release(k));
       els.set(k, b);
       r.append(b);

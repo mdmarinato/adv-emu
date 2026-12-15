@@ -2,6 +2,10 @@
 
 [Hosted interface](https://mdmarinato.github.io/adv-emu/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
+## Unreleased
+
+- Matched the top control labels and secondary keyboard markings to the Cardputer ADV. The power switch is illustrative. Key mappings are unchanged.
+
 ## 0.5.6 · 2026-12-15
 
 - Aligned JavaScript controls with the board. G0 maps to F1 and `M5.BtnA`. Removed the extra SIDE button, F2 binding and `M5.BtnB`.

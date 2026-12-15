@@ -123,6 +123,19 @@ main {
 
 #btn-g0 { left: 7.65%; }
 #btn-reset { left: 59.4%; }
+.board-button span, .power-label {
+  position: absolute;
+  background: #e5e6e9;
+  color: #28303a;
+  font: bold 1.85cqw/1.2 system-ui, sans-serif;
+  text-align: center;
+  width: 9cqw;
+  transform: translateX(-50%);
+}
+
+.board-button span { left: 50%; top: 115%; }
+.power-label { left: 21%; top: 27.75%; }
+
 #keypad {
   position: absolute;
   inset: 57.8% 2.8% 3.45% 3.45%;
@@ -137,7 +150,16 @@ main {
   column-gap: .57cqw;
 }
 
-.key { min-width: 0; min-height: 0; border-radius: 1.15cqw; }
+.key {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 1.15cqw;
+  color: #f3f4f6;
+  font: bold 2.35cqw/1 system-ui, sans-serif;
+}
+
+.key[data-key="`"], .key[data-key=";"], .key[data-key=","],
+.key[data-key="."], .key[data-key="/"] { color: #ff957b; }
 .key:hover, .board-button:hover { background: #f5be7138; }
 .key.on, .board-button.on, .board-button:active { background: #f5be7177; }
 .key:focus-visible, .board-button:focus-visible { outline-offset: -1px; }
