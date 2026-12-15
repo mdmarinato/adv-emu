@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Project evidence](../PROJECT.md)
 
-## Available in 0.5.5
+## Available in 0.5.6
 
 - Six JavaScript examples for display, buttons, keyboard, audio and storage.
 - Native Cardputer ADV LCD, keypad, G0 and serial console with a patched QEMU 9.2.2 build.

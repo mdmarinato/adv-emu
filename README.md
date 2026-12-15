@@ -5,9 +5,9 @@
 
 Run JavaScript examples in a virtual Cardputer ADV. Test ESP32-S3 firmware locally with Espressif QEMU and use the LCD, keyboard and serial console in your browser.
 
-**[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download ADV-emu 0.5.5](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.5/adv-emu-0.5.5.zip)**
+**[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download ADV-emu 0.5.6](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.zip)**
 
-[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5)
+[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6)
 
 <a name="run-a-binary"></a>
 
@@ -19,7 +19,7 @@ Run JavaScript examples in a virtual Cardputer ADV. Test ESP32-S3 firmware local
 
 <a name="javascript-modules"></a>
 
-[Run an ESP32-S3 binary](docs/install.md#start-the-local-runner) · [Try the examples](docs/controls.md) · [Download QEMU](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.5/qemu-cardputer-linux-x86-64.tar.gz)
+[Run an ESP32-S3 binary](docs/install.md#start-the-local-runner) · [Try the examples](docs/controls.md) · [Download QEMU](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-linux-x86-64.tar.gz)
 
 <a name="build-qemu"></a>
 

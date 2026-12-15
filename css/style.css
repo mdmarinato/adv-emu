@@ -153,9 +153,6 @@ main {
 }
 
 .control:hover { border-color: var(--accent); }
-.control kbd { margin-left: .3rem; color: var(--muted); }
-.control.on { background: var(--accent); color: #171a20; }
-.control.on kbd { color: inherit; }
 
 .file { cursor: pointer; }
 .file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }

@@ -11,4 +11,4 @@
 | Run local checks | [Build and test](build.md) |
 | Contribute or report a problem | [Roadmap](roadmap.md) · [Contributing](../.github/CONTRIBUTING.md) · [Security](../.github/SECURITY.md) |
 
-[Release 0.5.5](../downloads/v0.5.5/README.md) · [Licenses](licenses.md)
+[Release 0.5.6](../downloads/v0.5.6/README.md) · [Licenses](licenses.md)

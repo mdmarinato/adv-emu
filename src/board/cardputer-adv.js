@@ -5,7 +5,7 @@ export const BOARD = {
   mcu: 'ESP32-S3',
   display: { width: 240, height: 135 },
   keyboard: { rows: 4, cols: 14, keys: 56 },
-  buttons: ['G0', 'SIDE'],
+  buttons: ['G0'],
 };
 
 // Physical key positions independent of the host keyboard layout.

@@ -12,10 +12,18 @@ Select **hello.js** and press **Run**. The display shows **ADV-emu ok** and an i
 | --- | --- |
 | [hello.js](../firmware/examples/hello.js) | Check text rendering and time. |
 | [keyboard_test.js](../firmware/examples/keyboard_test.js) | Try the virtual keyboard and physical keys. |
-| [buttons_test.js](../firmware/examples/buttons_test.js) | Use G0 and SIDE. |
-| [sound_test.js](../firmware/examples/sound_test.js) | Test speaker output at low volume. |
+| [buttons_test.js](../firmware/examples/buttons_test.js) | Hold G0 or F1 to see the button state and serial event. |
+| [sound_test.js](../firmware/examples/sound_test.js) | Press Space for a tone or G0 for a beep at low volume. |
 | [pcm_synth.js](../firmware/examples/pcm_synth.js) | Try PCM synthesis. |
 | [storage_test.js](../firmware/examples/storage_test.js) | Exercise browser storage. |
+
+### Buttons and shortcuts
+
+| On screen | Shortcut | JavaScript | Physical Cardputer ADV |
+| --- | --- | --- | --- |
+| G0 | F1 | `M5.BtnA` | GPIO0 button |
+
+Focus the display before pressing F1. The physical ON/OFF switch controls power. Reset restarts the active module or guest. See the [board guide](https://docs.m5stack.com/en/core/Cardputer-Adv) and [official library](https://github.com/m5stack/M5Cardputer/blob/master/src/M5Cardputer.h).
 
 Load only trusted code. A module exports `setup(M5)`, `loop(M5)` or both.
 
