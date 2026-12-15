@@ -7,7 +7,9 @@ version=$(git show HEAD:VERSION)
 name="adv-emu-$version"
 mkdir "$out"
 for format in zip tar.gz; do
-  git archive --format="$format" --prefix="$name/" HEAD > "$out/$name.$format"
+  git archive --format="$format" --prefix="$name/" HEAD -- \
+    README.md PROJECT.md CHANGELOG.md VERSION LICENSE index.html css src server qemu \
+    firmware/examples assets docs downloads scripts tests .github > "$out/$name.$format"
 done
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -16,7 +18,7 @@ mkdir "$work/tar"
 tar -xzf "$out/$name.tar.gz" -C "$work/tar"
 diff -qr "$work/zip" "$work/tar"
 cd "$work/zip/$name"
-for file in index.html src/main.js firmware/examples/hello.js littleseed/index.html \
+for file in index.html src/main.js firmware/examples/hello.js \
             LICENSE assets/velxio/LICENSE docs/licenses/JSZip-MIT.txt qemu/esp32s3-cardputer.patch; do
   test -s "$file"
 done

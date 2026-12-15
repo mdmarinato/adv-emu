@@ -1,7 +1,7 @@
 # ADV-emu
 
 [![Build and tests](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml)
-[![Hosted interface and littleseed](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml)
+[![Hosted interface](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml)
 
 Run JavaScript examples in a virtual Cardputer ADV. Test ESP32-S3 firmware locally with Espressif QEMU and use the LCD, keyboard and serial console in your browser.
 
@@ -19,7 +19,7 @@ Run JavaScript examples in a virtual Cardputer ADV. Test ESP32-S3 firmware local
 
 <a name="javascript-modules"></a>
 
-[Run an ESP32-S3 binary](docs/install.md#start-the-local-runner) · [Try the examples](docs/controls.md) · [Play littleseed](https://mdmarinato.github.io/adv-emu/littleseed/)
+[Run an ESP32-S3 binary](docs/install.md#start-the-local-runner) · [Try the examples](docs/controls.md) · [Download QEMU](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.5/qemu-cardputer-linux-x86-64.tar.gz)
 
 <a name="build-qemu"></a>
 

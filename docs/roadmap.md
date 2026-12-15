@@ -4,7 +4,7 @@
 
 ## Available in 0.5.5
 
-- Six JavaScript examples and the littleseed v0.3.0 browser demo.
+- Six JavaScript examples for display, buttons, keyboard, audio and storage.
 - Native Cardputer ADV LCD, keypad, G0 and serial console with a patched QEMU 9.2.2 build.
 - Verified runner archives, matching QEMU runtime and source, and scheduled public checks.
 

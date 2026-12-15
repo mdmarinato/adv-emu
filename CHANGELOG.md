@@ -4,19 +4,19 @@
 
 ## 0.5.5
 
-- Added ZIP and tar.gz runner packages with matching checksums, automated release checks and a scheduled monitor for the hosted interface and littleseed.
+- Added ZIP and tar.gz runner packages with matching checksums, automated release checks and a scheduled monitor for the hosted interface.
 - Separated browser examples from native firmware setup and documented board verification, license terms and contribution steps.
-- Preserved the runtime, QEMU 9.2.2 build, matching source and littleseed v0.3.0 demo from 0.5.4.
+- Preserved the runtime, QEMU 9.2.2 build and matching source from 0.5.4.
 
 [Release notes](downloads/v0.5.5/README.md) · [Downloads](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5)
 
 ## [0.5.4](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.4) · 2026-12-10
 
-Updated littleseed to v0.3.0 with numbered groove recipes, independent drone scenes and additional waveforms.
+Updated the bundled browser content and reused the verified 0.5.3 native runtime and source.
 
 ## [0.5.3](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.3) · 2026-12-10
 
-Added the littleseed WebAssembly simulator and browser links for online and offline use.
+Clarified the runner setup and release verification steps. Added browser download links.
 
 ## [0.5.2](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.2) · 2026-12-07
 

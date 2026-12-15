@@ -1,4 +1,4 @@
-name: Hosted interface and littleseed
+name: Hosted interface
 on:
   schedule:
     - cron: '9,24,39,54 * * * *'

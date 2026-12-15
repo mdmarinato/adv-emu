@@ -4,7 +4,7 @@
 
 ## Choose a runtime
 
-The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples in the browser. [littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) runs as a standalone WebAssembly demo. Both work without QEMU. ESP32-S3 binaries require a local runner and QEMU.
+The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples in the browser without QEMU. ESP32-S3 binaries require a local runner and QEMU.
 
 ## Verify the download
 
