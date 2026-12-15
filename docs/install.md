@@ -1,0 +1,54 @@
+# Install and verify ADV-emu
+
+[Home](../README.md) · [Documentation](README.md)
+
+## Choose a runtime
+
+The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples in the browser. [littleseed](https://mdmarinato.github.io/adv-emu/littleseed/) runs as a standalone WebAssembly demo. Both work without QEMU. ESP32-S3 binaries require a local runner and QEMU.
+
+## Verify the download
+
+From [release 0.5.5](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5), download these files into an empty directory.
+
+| File | Purpose |
+| --- | --- |
+| `adv-emu-0.5.5.zip` or `adv-emu-0.5.5.tar.gz` | Local runner, interface, examples, documentation and tests |
+| `qemu-cardputer-linux-x86-64.tar.gz` | Native Cardputer ADV runtime for Debian 13 x86-64 |
+| `qemu-cardputer-source.tar.gz` | Optional matching [QEMU source and build inputs](build-qemu.md) |
+| `SHA256SUMS.txt` | SHA-256 hashes for the four named packages |
+
+On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots.
+
+## Start the local runner
+
+On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.5.tar.gz`.
+
+```sh
+unzip adv-emu-0.5.5.zip
+cd adv-emu-0.5.5
+tar -xzf ../qemu-cardputer-linux-x86-64.tar.gz
+```
+
+```sh
+sudo apt install libglib2.0-0t64 libpixman-1-0 libgcrypt20 libfdt1 libslirp0 libgnutls30t64 libcurl4t64 libzstd1 zlib1g
+python3 -m server.run --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa \
+  --cardputer --console usb-serial-jtag
+```
+
+Open **http://127.0.0.1:3003/** and choose **ESP32-S3 binary**.
+
+| Input | How to load it |
+| --- | --- |
+| Merged ESP32-S3 image | Select **Full flash**. |
+| Application binary | Select **Application** and start the service with `--profile /path/to/profile` containing the matching `bootloader.bin` and `partitions.bin`. |
+| JavaScript module | Choose **JavaScript module** in the browser panel. [Examples](../firmware/examples/) |
+
+For a first run, use the official `Launcher-m5stack-cardputer.bin` from Launcher 3.0.0 as **Full flash**. Click **G0**, focus the LCD, then press **Right**, **Left** and **Down**. The virtual **ok** key opens Partition Manager. [Official Launcher release](https://github.com/bmorcelli/Launcher/releases/tag/3.0.0)
+
+For stock Espressif QEMU, start with `python3 -m server.run` and pass `--qemu` if needed. Stock QEMU uses UART0 by default. With the native profile, use `--console uart0` for firmware that uses that console. [Stock QEMU setup](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/esp32s3/README.md)
+
+## Connect from GitHub Pages
+
+To use the [hosted interface](https://mdmarinato.github.io/adv-emu/) with a local binary, add `--allow-pages` to the runner command, choose **ESP32-S3 binary** and click **Connect to local ADV-emu**. This opt-in permits the shared `https://mdmarinato.github.io` origin. Use the loopback interface if the browser blocks local network access. Stop the runner with Ctrl+C when finished.
+
+[Security and privacy](../.github/SECURITY.md) · [Verify a boot](../PROJECT.md)
