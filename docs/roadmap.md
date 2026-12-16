@@ -10,7 +10,7 @@
 
 ## Next checks
 
-1. Repeat the Launcher 3.0.0 boot, menu navigation, reset and console checks on a clean Debian 13 x86-64 machine.
+1. Repeat the [clean Debian container checks](../PROJECT.md#follow-up-checks-on-main) on a physical Debian 13 x86-64 host.
 2. Compare display and keyboard traces from additional official firmware images.
 3. Verify new native board features individually, starting with SD storage and the audio codec. Wi-Fi and expansion I/O remain open.
 4. Test additional host platforms before distributing native binaries for them.

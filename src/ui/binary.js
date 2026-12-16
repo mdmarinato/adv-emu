@@ -1,3 +1,5 @@
+import { decodePCM } from '../hw/pcm.js';
+
 const $ = selector => document.querySelector(selector);
 const pages = location.origin === 'https://mdmarinato.github.io' && location.pathname.startsWith('/adv-emu/');
 const apiBase = pages ? 'http://127.0.0.1:3003' : '';
@@ -50,12 +52,7 @@ export function bindBinaryRunner(display, stopModule) {
     if (!audio || audio.state !== 'running' || !chunks.length) return;
     const buffer = audio.createBuffer(1, chunks.length * 256, 22050);
     const samples = buffer.getChannelData(0);
-    let index = 0;
-    for (const chunk of chunks) {
-      for (let i = 0; i < chunk.length; i += 2) {
-        samples[index++] = (Number.parseInt(chunk.slice(i, i + 2), 16) - 128) / 128;
-      }
-    }
+    decodePCM(chunks, samples);
     if (playAt < audio.currentTime || playAt > audio.currentTime + 0.6) {
       playAt = audio.currentTime + 0.08;
     }

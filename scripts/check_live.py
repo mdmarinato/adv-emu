@@ -7,7 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://mdmarinato.github.io/adv-emu/"
 FILES = ("index.html", "css/style.css", "assets/velxio/cardputer-adv.png",
-         "src/main.js", "src/api/m5.js", "src/hw/buttons.js", "src/board/cardputer-adv.js",
+         "src/main.js", "src/ui/binary.js", "src/hw/pcm.js", "src/api/m5.js", "src/hw/buttons.js", "src/board/cardputer-adv.js",
          *(f"firmware/examples/{name}.js" for name in
                           ("hello", "keyboard_test", "buttons_test", "pcm_synth", "sound_test", "storage_test")))
 

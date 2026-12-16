@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import time
 
-from server import qmp
+from server import qmp, runtime
 from server.flash import FLASH_SIZE, ImageError, Profile
 from server.run import CONSOLE_PORTS, Session
 
@@ -54,9 +54,7 @@ def main():
             raise ImageError(f"Image SHA-256 mismatch. Read {digest}.")
         profile = Profile.read(args.profile) if args.profile else None
         qemu = str(Path(qemu).resolve())
-        version = subprocess.check_output([qemu, "--version"], timeout=5, text=True).strip()
-        if not version:
-            raise ImageError("QEMU returned no version information.")
+        version = runtime.version(qemu)
         session = Session(qemu, profile, args.console, args.cardputer)
         session.start(image, args.format)
         uart_write = None
