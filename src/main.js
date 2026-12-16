@@ -101,6 +101,7 @@ $('#btn-reset').onclick = () => {
 $('#file').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
+  cancelExample();
   e.target.value = '';
   const revision = ++loadRevision;
   try {
@@ -120,9 +121,30 @@ $('#file').onchange = async e => {
 const EXAMPLES = ['hello.js', 'keyboard_test.js', 'buttons_test.js', 'sound_test.js', 'pcm_synth.js', 'storage_test.js'];
 const sel = $('#examples');
 for (const f of EXAMPLES) sel.append(new Option(f, f));
+const editor = $('#code');
+let exampleRevision = 0;
+function cancelExample() {
+  ++exampleRevision;
+  $('#run').disabled = false;
+  sel.selectedIndex = -1;
+}
+editor.addEventListener('input', cancelExample);
 async function openExample(name) {
-  const r = await fetch(`firmware/examples/${name}`);
-  $('#code').value = await r.text();
+  const revision = ++exampleRevision;
+  ++loadRevision;
+  $('#run').disabled = true;
+  try {
+    const response = await fetch(`firmware/examples/${name}`);
+    if (!response.ok) throw Error(`HTTP ${response.status}`);
+    const text = await response.text();
+    if (revision === exampleRevision) editor.value = text;
+  } catch (error) {
+    if (revision !== exampleRevision) return;
+    sel.selectedIndex = -1;
+    log(`Could not open ${name}. ${error.message}. Editor unchanged.`);
+  } finally {
+    if (revision === exampleRevision) $('#run').disabled = false;
+  }
 }
 sel.onchange = () => openExample(sel.value);
 openExample(EXAMPLES[0]);

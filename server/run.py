@@ -14,7 +14,8 @@ import threading
 from urllib.parse import unquote, urlsplit
 
 from server.flash import FLASH_SIZE, ImageError, Profile, build_flash
-from server import qmp
+from server import qmp, runtime
+from server.media import ScratchCard
 
 ROOT = Path(__file__).resolve().parents[1]
 SERIAL_LIMIT = 32768
@@ -48,6 +49,7 @@ class Session:
         self.profile = profile
         self.console = console
         self.cardputer = cardputer
+        self.card = ScratchCard()
         self.directory = None
         self.lock = threading.Lock()
         self.lifecycle = threading.Lock()
@@ -66,6 +68,7 @@ class Session:
             raise ImageError("QEMU is unavailable. Install Espressif QEMU or specify --qemu.")
         with self.lifecycle:
             flash = build_flash(data, kind, self.profile)
+            runtime.version(self.qemu)
             directory = TemporaryDirectory(prefix="adv-emu-")
             path = Path(directory.name) / "flash.bin"
             try:
@@ -89,6 +92,7 @@ class Session:
                 directory.cleanup()
                 raise
             with self.lock:
+                self.card = ScratchCard()
                 self.process = process
                 self.directory = path.parent
                 self.generation += 1
@@ -152,6 +156,19 @@ class Session:
                 self.screen = line[11:].decode("ascii").rstrip("\r").split("|", 2)
             except UnicodeDecodeError:
                 self.append_serial(line + b"\n")
+        elif self.bridge_detected and line.startswith(b"ADVEMU SD "):
+            reply = self.card.request(line[10:])
+            try:
+                packet = b"ADVEMU SD " + reply + b"\n"
+                if os.write(process.stdin.fileno(), packet) != len(packet):
+                    self.append_serial(b"Incomplete SD reply.\n")
+            except OSError:
+                self.append_serial(b"Could not send SD reply.\n")
+        elif self.bridge_detected and line.startswith(b"ADVEMU PCM16 "):
+            data = line[13:].rstrip(b"\r")
+            if len(data) == 1024 and all(c in b"0123456789abcdefABCDEF" for c in data):
+                self.audio.append(data.decode("ascii"))
+                self.audio_cursor += 1
         elif line.startswith(b"ADVEMU PCM ") and len(line.rstrip(b"\r")) == 523:
             try:
                 audio = bytes.fromhex(line[11:].decode("ascii"))
@@ -379,6 +396,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check QEMU and exit without starting the server")
     parser.add_argument("--port", type=int, default=3003)
     parser.add_argument("--qemu", default="qemu-system-xtensa")
     parser.add_argument("--console", choices=CONSOLE_PORTS, default="uart0",
@@ -395,6 +413,14 @@ def main():
     except (ImageError, OSError) as error:
         parser.error(str(error))
     qemu = shutil.which(args.qemu)
+    if args.check:
+        if not qemu:
+            parser.error("QEMU not found. Specify --qemu or use the JavaScript runner.")
+        try:
+            print(runtime.version(qemu))
+        except ImageError as error:
+            parser.error(str(error))
+        return
     session = Session(str(Path(qemu).resolve()) if qemu else None, profile, args.console, args.cardputer)
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.session = session

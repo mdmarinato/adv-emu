@@ -31,3 +31,27 @@ class BootEvidenceTests(unittest.TestCase):
         self.assertIsNone(restarted["lcd"])
         self.assertEqual(restarted["audio"], [])
         self.assertEqual(restarted["audioCursor"], 1)
+
+    def test_disposable_card_and_signed_audio(self):
+        session = Session(None, None)
+        process = Mock()
+        process.stdin.fileno.return_value = 7
+        with patch("server.run.os.write", side_effect=lambda fd, packet: len(packet)) as write:
+            def send(line):
+                session.record_line(process, b"ADVEMU " + line)
+            send(b"SD READ 0")
+            write.assert_not_called()
+            send(b"READY 1")
+            send(b"SD WRITE 2047 " + b"ab" * 512)
+            write.assert_called_with(7, b"ADVEMU SD OK\n")
+            session.record_line(process, b"ESP-ROM:esp32s3-reset")
+            send(b"READY 1")
+            send(b"SD READ 2047")
+            write.assert_called_with(7, b"ADVEMU SD DATA " + b"ab" * 512 + b"\n")
+            for invalid in [b"READ 2048", b"WRITE 1 ff", b"READ -1", b"WRITE 0 " + b"zz"*512]:
+                send(b"SD " + invalid)
+                write.assert_called_with(7, b"ADVEMU SD ERR\n")
+            self.assertEqual(Session(None, None).card.request(b"READ 2047"), b"DATA " + b"00"*512)
+            send(b"PCM16 " + b"zz" * 512)
+            send(b"PCM16 " + b"0080ff7f" * 128)
+            self.assertEqual(session.state(0)["audio"], ["0080ff7f" * 128])

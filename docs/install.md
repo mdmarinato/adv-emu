@@ -21,6 +21,8 @@ On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file
 
 ## Start the local runner
 
+The optional `--check` command runs the local QEMU version probe without starting a guest. A missing `libfdt.so.1` on Debian requires `libfdt1`. JavaScript examples run independently.
+
 On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.6.tar.gz`.
 
 ```sh
@@ -31,6 +33,7 @@ tar -xzf ../qemu-cardputer-linux-x86-64.tar.gz
 
 ```sh
 sudo apt install libglib2.0-0t64 libpixman-1-0 libgcrypt20 libfdt1 libslirp0 libgnutls30t64 libcurl4t64 libzstd1 zlib1g
+python3 -m server.run --check --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa
 python3 -m server.run --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa \
   --cardputer --console usb-serial-jtag
 ```

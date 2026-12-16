@@ -27,3 +27,17 @@ python3 -m server.probe Launcher-m5stack-cardputer.bin --cardputer --console usb
 ## Next
 
 [Roadmap](docs/roadmap.md) · [Setup](docs/install.md) · [QEMU patch](qemu/esp32s3-cardputer.patch)
+
+## Follow-up checks on main
+
+The 0.5.6 ZIP and QEMU archive passed the published checksums in a fresh Debian 13 slim x86-64 container with the documented runtime libraries. Each official Launcher image answered the USB `version` command and reset with another ROM boot and zero observed guest assertions. These are short emulation runs. The table records the first 12 hex digits of the LCD PNG hash after Right, Left and Down.
+
+| Launcher | Right | Left | Down |
+| --- | --- | --- | --- |
+| [2.9.1](https://github.com/bmorcelli/Launcher/releases/tag/2.9.1) | 24f55833a6d1 | e0b6ebef539b | cc06fcf232c7 |
+| [3.0.0](https://github.com/bmorcelli/Launcher/releases/tag/3.0.0) | d363692e489a | be31c4bf76ba | 8208f31e3bac |
+| [3.1.0](https://github.com/bmorcelli/Launcher/releases/tag/3.1.0) | 96a1662cbb97 | 88b741ad954c | 2c17427738f5 |
+
+The G0 hold was 500 ms. A first run of 3.0.0 was still scanning at the five-second observation. Allowing 24 seconds before navigation yielded distinct frames. Wait for the menu before interpreting key results. Timing and changing screen content can affect hashes.
+
+The [UART extensions](docs/controls.md#experimental-uart-peripherals-on-main) support a disposable card and signed audio. Direct SD and codec emulation remain open. Run `python3 -m unittest discover -s tests` and `node --test tests/*.test.mjs` for the protocol. CI also runs `node tests/browser.mjs` with Chrome and playwright-core 1.65.2.
