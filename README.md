@@ -7,7 +7,7 @@ Run JavaScript examples in a virtual Cardputer ADV. Test ESP32-S3 firmware local
 
 **[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download ADV-emu 0.5.6](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.zip)**
 
-[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6)
+[Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/SHA256SUMS.txt)
 
 <a name="run-a-binary"></a>
 
@@ -19,19 +19,29 @@ Run JavaScript examples in a virtual Cardputer ADV. Test ESP32-S3 firmware local
 
 <a name="javascript-modules"></a>
 
-[Run an ESP32-S3 binary](docs/install.md#start-the-local-runner) · [Try the examples](docs/controls.md) · [Download QEMU](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-linux-x86-64.tar.gz)
+## Guides
+
+| Task | Guide |
+| --- | --- |
+| Try examples | [Controls and keyboard](docs/controls.md) · [M5 adapter](src/api/m5.js) |
+| Run native firmware | [Start the local runner](docs/install.md#start-the-local-runner) · [QEMU for Debian 13 x86-64](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-linux-x86-64.tar.gz) |
+| Check compatibility | [Board support and boot evidence](PROJECT.md) · [Connect from GitHub Pages](docs/install.md#connect-from-github-pages) |
+
+Use trusted modules and firmware. The local runner listens on loopback. Leave `--allow-pages` off when using the bundled interface.
 
 <a name="build-qemu"></a>
 
-## Verify and contribute
+## Development
 
-[Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md) · [Contributing](.github/CONTRIBUTING.md)
+Run `python3 -m unittest discover -s tests` for the runner and `node --test tests/*.test.mjs` for examples and sound.
 
-[Board support and boot evidence](PROJECT.md) · [Build QEMU](docs/build-qemu.md) · [M5 adapter](src/api/m5.js)
+[Build and test](docs/build.md) · [Build QEMU](docs/build-qemu.md) · [All guides](docs/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-## Support
+[Current release 0.5.6](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6) · [Historical release 0.5.2](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.2)
 
-[Report a bug](https://github.com/mdmarinato/adv-emu/issues/new) · [Security and privacy](.github/SECURITY.md) · [Documentation](docs/README.md)
+## Support and security
+
+[Report a bug](https://github.com/mdmarinato/adv-emu/issues/new?template=bug_report.md) · [Contribute](.github/CONTRIBUTING.md) · [Security and privacy](.github/SECURITY.md)
 
 ## Attribution and use
 

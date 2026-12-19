@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- The local runner prevents MIME sniffing and omits the referrer on outgoing links. Tagged builds check the latest public QEMU packages against the board profile.
+
 - Matched the top control labels and secondary keyboard markings to the Cardputer ADV. The power switch is illustrative. Key mappings are unchanged.
 
 ## 0.5.6 · 2026-12-15
@@ -20,13 +22,13 @@
 - Separated browser examples from native firmware setup and documented board verification, license terms and contribution steps.
 - Preserved the runtime, QEMU 9.2.2 build and matching source from 0.5.4.
 
-[Release notes](downloads/v0.5.5/README.md) · [Checksums](downloads/v0.5.5/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.5)
+[Release notes](downloads/v0.5.5/README.md) · [Checksums](downloads/v0.5.5/SHA256SUMS.txt) · [Source](https://github.com/mdmarinato/adv-emu/tree/v0.5.5)
 
-## [0.5.4](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.4) · 2026-12-10
+## [0.5.4](https://github.com/mdmarinato/adv-emu/tree/v0.5.4) · 2026-12-10
 
 Updated the bundled browser content and reused the verified 0.5.3 native runtime and source.
 
-## [0.5.3](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.3) · 2026-12-10
+## [0.5.3](https://github.com/mdmarinato/adv-emu/tree/v0.5.3) · 2026-12-10
 
 Clarified the runner setup and release verification steps. Added browser download links.
 

@@ -256,7 +256,9 @@ class Handler(SimpleHTTPRequestHandler):
         )
 
     def end_headers(self):
-        if urlsplit(self.path).path in API_METHODS:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if urlsplit(getattr(self, "path", "")).path in API_METHODS:
             self.send_header("Vary", "Origin")
             if self.pages_request() and self.valid_origin(api=True):
                 self.send_header("Access-Control-Allow-Origin", PAGES_ORIGIN)
