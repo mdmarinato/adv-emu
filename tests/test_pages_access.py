@@ -27,6 +27,15 @@ class PagesAccessTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_local_privacy_headers(self):
+        for path in ("/", "/api/state", "/api/panel"):
+            with self.subTest(path=path):
+                _, headers = self.request("GET", path)
+                self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+                self.assertEqual(headers["Referrer-Policy"], "no-referrer")
+                if path.startswith("/api/"):
+                    self.assertEqual(headers["Cache-Control"], "no-store")
+
     def test_pages_can_read_state_and_preflight_an_upload(self):
         status, headers = self.request("GET", "/api/state?audio=0", Origin=PAGES_ORIGIN)
         self.assertEqual(status, 200)

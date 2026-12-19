@@ -43,9 +43,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
-          QEMU_TAG: ${{ github.event_name == 'push' && 'v0.5.4' || inputs.qemu_from }}
+          QEMU_TAG: ${{ inputs.qemu_from }}
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            QEMU_TAG=$(gh release view --json tagName --jq .tagName)
+          fi
           if [[ -n "$QEMU_TAG" ]]; then
             [[ "$QEMU_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta)?$ ]]
             test "$(gh release view "$QEMU_TAG" --json isDraft --jq .isDraft)" = false
@@ -65,5 +68,5 @@ jobs:
           else
             test -n "$QEMU_TAG"
             gh release create "$RELEASE_TAG" release/* --verify-tag \
-              --title "ADV-emu $RELEASE_TAG" --notes-file "downloads/$RELEASE_TAG/README.md"
+              --title "ADV-emu ${RELEASE_TAG#v}" --notes-file "downloads/$RELEASE_TAG/README.md"
           fi

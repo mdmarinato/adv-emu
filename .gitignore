@@ -1,2 +1,15 @@
 __pycache__/
 node_modules/
+*.py[cod]
+.venv/
+/build/
+
+# Keep local settings, credentials and private test files out of commits.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+/private/
+.DS_Store
+Thumbs.db

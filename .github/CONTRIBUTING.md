@@ -10,3 +10,5 @@ Run [the checks](../docs/build.md) before opening a pull request. If the board p
 2. Run the checks, merge the reviewed change and confirm that CI and Pages pass. Push the matching version tag from the verified main commit. The [release workflow](workflows/release.yml) runs tests and builds both runner archives.
 3. Reuse a published QEMU pair only when the patch and build inputs match. A change to `qemu/` stops automated reuse. Follow the [build guide](../docs/build-qemu.md) and use `qemu/package-release.sh` to prepare matching runtime and source archives before releasing a changed profile.
 4. Download the release into a new folder, run `sha256sum -c SHA256SUMS.txt` and verify the runner with a trusted test image. Commit the published manifest alongside the notes in a follow-up PR. Keep published tags and packages immutable.
+
+Keep the first release and the latest stable release public. After verifying a new release, move the previous stable release to drafts. Preserve the tags, assets and changelog. Replace links to archived downloads with links to the corresponding source tags.

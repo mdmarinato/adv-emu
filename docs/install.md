@@ -17,6 +17,8 @@ From [release 0.5.6](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6),
 | `qemu-cardputer-source.tar.gz` | Optional matching [QEMU source and build inputs](build-qemu.md) |
 | `SHA256SUMS.txt` | SHA-256 hashes for the four named packages |
 
+Verify the archives before extraction. On Windows use `Get-FileHash .\adv-emu-0.5.6.zip -Algorithm SHA256`. On macOS use `shasum -a 256 adv-emu-0.5.6.zip`. Compare each result with the matching filename in `SHA256SUMS.txt`.
+
 On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots. A [copy of the published hashes](../downloads/v0.5.6/SHA256SUMS.txt) is in the repository.
 
 ## Start the local runner
