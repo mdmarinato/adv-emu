@@ -1,9 +1,13 @@
 # ADV-emu
 
 [![Build and tests](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml)
+[![Latest stable release](https://img.shields.io/github/v/release/mdmarinato/adv-emu?label=version)](https://github.com/mdmarinato/adv-emu/releases/latest)
+[![Project license, GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 [![Hosted interface](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml)
 
-Run JavaScript examples in a virtual Cardputer ADV. Test ESP32-S3 firmware locally with Espressif QEMU and use the LCD, keyboard and serial console in your browser.
+Emulate the M5Stack Cardputer ADV in your browser. Run JavaScript examples online or connect to a local Espressif QEMU runner for ESP32-S3 firmware.
+
+[Quick start](#quick-start) · [Guides](docs/README.md) · [Developer setup](docs/build.md#local-checks) · [Contribute](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
 **[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download ADV-emu 0.5.6](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.zip)**
 
@@ -35,9 +39,9 @@ Use trusted modules and firmware. The local runner listens on loopback. Leave `-
 
 Run `python3 -m unittest discover -s tests` for the runner and `node --test tests/*.test.mjs` for examples and sound.
 
-[Build and test](docs/build.md) · [Build QEMU](docs/build-qemu.md) · [All guides](docs/README.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+[Build and test](docs/build.md) · [Build QEMU](docs/build-qemu.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-[Current release 0.5.6](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6) · [Historical release 0.5.2](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.2)
+[Current release 0.5.6](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6) · [Downloads and earlier versions](downloads/README.md)
 
 ## Support and security
 

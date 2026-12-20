@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [Documentation](README.md)
 
+[Browser](../src/main.js) · [M5 adapter](../src/api/m5.js) · [Local runner](../server/run.py) · [Board patch](../qemu/esp32s3-cardputer.patch) · [Tests](../tests/)
+
 ## Local checks
 
 Use a Git checkout, Python 3.12 or later and Node.js 22. The browser modules need no bundler.

@@ -1,15 +1,15 @@
 # ADV-emu 0.5.6
 
-**[Download ADV-emu 0.5.6](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.zip)** · [Install and verify](https://github.com/mdmarinato/adv-emu/blob/main/docs/install.md) · [Controls](https://github.com/mdmarinato/adv-emu/blob/main/docs/controls.md) · [Build and test](https://github.com/mdmarinato/adv-emu/blob/main/docs/build.md)
+Use **F1** for the physical G0 button. JavaScript modules read it through `M5.BtnA`. Replace the old SIDE shortcut or `M5.BtnB` with G0 or a keyboard key.
 
-## Quick start
+[Try it online](https://mdmarinato.github.io/adv-emu/) · [Controls](https://github.com/mdmarinato/adv-emu/blob/main/docs/controls.md) · [Install and verify](https://github.com/mdmarinato/adv-emu/blob/main/docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/SHA256SUMS.txt)
 
-1. Open [ADV-emu](https://mdmarinato.github.io/adv-emu/) to run **hello.js** and try **keyboard_test.js** directly in your browser.
-2. Verify each download against [SHA256SUMS.txt](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/SHA256SUMS.txt) before extraction.
-3. For native firmware, extract the runner and the [Debian 13 x86-64 QEMU runtime](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-linux-x86-64.tar.gz). Use Python 3.12 or later. Both runner formats contain the same interface, examples and local service.
+## Choose a runtime
 
-## Controls and compatibility
+| Goal | Start here |
+| --- | --- |
+| Run JavaScript in a browser | Select **hello.js**, then **Run**. Try the sound example with F1 for a beep and Space for a tone. |
+| Run ESP32-S3 firmware locally | Install Python 3.12 or later. Download the runner as [ZIP](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.zip) or [tar.gz](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.tar.gz) and the [Debian 13 x86-64 QEMU runtime](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-linux-x86-64.tar.gz). Verify each file before extraction. |
+| Build QEMU | Use the [matching source archive](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-source.tar.gz) and [build guide](https://github.com/mdmarinato/adv-emu/blob/main/docs/build-qemu.md). The QEMU runtime and source are unchanged. |
 
-The Cardputer ADV profile now exposes the physical G0 button through F1 and `M5.BtnA`. The simulator-only SIDE shortcut and `M5.BtnB` have been removed. Update older JavaScript modules to use G0 or a keyboard key. The sound example plays a beep on G0 and a tone on Space. The QEMU runtime and source are unchanged.
-
-[Runner tar.gz](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.tar.gz) · [Matching QEMU source](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-source.tar.gz) · [Changelog](https://github.com/mdmarinato/adv-emu/blob/main/CHANGELOG.md)
+[Tests](https://github.com/mdmarinato/adv-emu/blob/main/docs/build.md) · [Board support](https://github.com/mdmarinato/adv-emu/blob/main/PROJECT.md) · [Changelog](https://github.com/mdmarinato/adv-emu/blob/main/CHANGELOG.md)
