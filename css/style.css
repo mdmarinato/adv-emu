@@ -1,12 +1,12 @@
 :root {
   color-scheme: dark;
-  --background: #10141c;
-  --panel: #191f2a;
-  --line: #313a49;
-  --text: #eef2f7;
-  --muted: #aab8cb;
-  --accent: #f5be71;
-  --start: #9de0c0;
+  --background: #050706;
+  --panel: #101411;
+  --line: #324038;
+  --text: #f6f5ec;
+  --muted: #b1bfb4;
+  --accent: #39e783;
+  --start: #39e783;
 }
 
 * { box-sizing: border-box; }
@@ -160,16 +160,16 @@ main {
 
 .key[data-key="`"], .key[data-key=";"], .key[data-key=","],
 .key[data-key="."], .key[data-key="/"] { color: #ff957b; }
-.key:hover, .board-button:hover { background: #f5be7138; }
-.key.on, .board-button.on, .board-button:active { background: #f5be7177; }
+.key:hover, .board-button:hover { background: #39e78338; }
+.key.on, .board-button.on, .board-button:active { background: #39e78377; }
 .key:focus-visible, .board-button:focus-visible { outline-offset: -1px; }
 
 .control, .toolbar select {
   position: relative;
   padding: 7px 10px;
   color: var(--text);
-  background: #242d3c;
-  border: 1px solid #46536a;
+  background: #1c251f;
+  border: 1px solid #456050;
   border-radius: 7px;
   font-size: .82rem;
 }
@@ -187,7 +187,7 @@ main {
 
 .toolbar label { color: var(--muted); font-size: .8rem; }
 .toolbar select { flex: 1 1 125px; min-width: 0; }
-#run { color: #0d2219; background: var(--start); border-color: var(--start); }
+#run { color: #032611; background: var(--start); border-color: var(--start); }
 
 textarea {
   display: block;
@@ -196,8 +196,8 @@ textarea {
   padding: 15px 16px;
   resize: vertical;
   border: 0;
-  color: #e7edf6;
-  background: #111722;
+  color: #f6f5ec;
+  background: #090d0a;
   font: .83rem/1.65 ui-monospace, monospace;
 }
 
@@ -217,8 +217,8 @@ textarea:focus-visible, #console:focus-visible { outline-offset: -2px; }
   margin: 0;
   padding: 12px 16px;
   overflow: auto;
-  background: #111722;
-  color: #a8e9c8;
+  background: #090d0a;
+  color: #85ffac;
   font: .8rem/1.5 ui-monospace, monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -231,3 +231,10 @@ textarea:focus-visible, #console:focus-visible { outline-offset: -2px; }
 [hidden] { display: none !important; }
 #binary-status { margin: 0; }
 #serial-command { flex: 1; min-width: 8rem; }
+
+.project-links { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px }
+.project-links a { font:500 13px/1.6 system-ui,sans-serif; color:#b1bfb4; text-decoration:underline; text-underline-offset:4px; text-decoration-color:#456050 }
+.project-links a:hover, .project-links a:focus-visible { color:#39e783; text-decoration-color:currentColor }
+@media (max-width:420px) {
+  .masthead { flex-wrap:wrap; gap:8px }
+}
