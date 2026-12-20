@@ -1,11 +1,17 @@
 # Security and privacy
 
-Use the latest [stable release](https://github.com/mdmarinato/adv-emu/releases/latest) and verify the [package hashes](../docs/install.md#verify-the-download).
+## Report a security concern
+
+**[Report a vulnerability privately](https://github.com/mdmarinato/adv-emu/security/advisories/new)** through GitHub. Include the version, OS, browser and JavaScript or QEMU runtime. Describe the impact and the shortest safe reproduction. Remove secrets, personal paths and identifying data.
+
+If you cannot access the form, [request a private channel](https://github.com/mdmarinato/adv-emu/issues/new?title=Private%20contact%20request) with the title alone. Public issues must contain no vulnerability details, logs or attachments.
+
+## Protect your project
+
+[Verify package hashes](../docs/install.md#verify-the-download) before extracting the runner or QEMU.
 
 - Only run JavaScript, ZIP modules and firmware from trusted sources. Browser modules execute with page permissions. Keep sensitive information out of browser storage.
 - Keep the runner on loopback. The optional `--allow-pages` flag permits the entire `https://mdmarinato.github.io` origin. Leave it disabled when using the bundled interface. Stop the service when finished.
 - Keep proprietary binaries, console logs containing secrets and personal paths out of public issues.
 
-## Report a security concern
-
-Use **Security → Report a vulnerability** if available. Otherwise open a [contact request](https://github.com/mdmarinato/adv-emu/issues/new) asking for a private channel. Share sensitive details only in private. Include the ADV-emu version, runtime, operating system and affected feature.
+[Latest release](https://github.com/mdmarinato/adv-emu/releases/latest) · [Report an ordinary bug](https://github.com/mdmarinato/adv-emu/issues/new?template=bug_report.md) · [Contributing](CONTRIBUTING.md)

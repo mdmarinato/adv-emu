@@ -1,6 +1,6 @@
 # ADV-emu 0.5.2 · Historical release
 
-Earliest release retained for reference. For current installation instructions and supported downloads, see [the latest release](https://github.com/mdmarinato/adv-emu/releases/latest).
+For a new installation, use the [latest release](https://github.com/mdmarinato/adv-emu/releases/latest).
 
 Run compatible ESP32-S3 firmware locally with Espressif QEMU 9.2.2. The native Cardputer ADV profile exposes the guest LCD, keyboard, G0, Reset and USB Serial/JTAG console in the browser.
 
@@ -16,7 +16,7 @@ Run compatible ESP32-S3 firmware locally with Espressif QEMU 9.2.2. The native C
 ## Quick start on Debian 13 x86-64
 
 1. Install Python 3.12 or later and the runtime libraries listed in the [setup guide](https://github.com/mdmarinato/adv-emu/blob/v0.5.2/README.md#run-a-binary). Extract the QEMU archive beside `server/` inside the extracted ADV-emu directory.
-2. From that directory, start the local runner:
+2. Start the local runner from that directory.
 
    ```sh
    python3 -m server.run --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa \

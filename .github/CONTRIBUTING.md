@@ -1,5 +1,9 @@
 # Contributing to ADV-emu
 
+[Developer setup](../docs/build.md#local-checks) · [CI checks](workflows/ci.yml) · [Security reports](SECURITY.md) · [License](../LICENSE)
+
+For documentation changes, stage new files and run `python3 .github/check-references.py` and `git diff --cached --check` from the repository root.
+
 Start a focused branch from `main`. Describe the runtime, input, expected result and actual result. Use a minimal redistributable test case and keep private firmware and local machine settings out of Git.
 
 Run [the checks](../docs/build.md) before opening a pull request. If the board profile changes, record the QEMU revision, firmware digest, boot and LCD evidence in [project status](../PROJECT.md). Preserve the [third-party notices](../docs/licenses.md).
