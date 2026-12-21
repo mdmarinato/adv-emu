@@ -4,9 +4,21 @@
 
 For documentation changes, stage new files and run `python3 .github/check-references.py` and `git diff --cached --check` from the repository root.
 
-Start a focused branch from `main`. Describe the runtime, input, expected result and actual result. Use a minimal redistributable test case and keep private firmware and local machine settings out of Git.
+Describe the runtime, input, expected result and actual result. Use a minimal redistributable test case and keep private firmware and local machine settings out of Git.
 
 Run [the checks](../docs/build.md) before opening a pull request. If the board profile changes, record the QEMU revision, firmware digest, boot and LCD evidence in [project status](../PROJECT.md). Preserve the [third-party notices](../docs/licenses.md).
+
+## Start a development branch
+
+Use a clean checkout. Keep any work in progress on its own branch. Replace `feature/my-change` with a short name for the change.
+
+```sh
+git status --short
+git fetch origin main
+git switch --no-track -c feature/my-change origin/main
+```
+
+Follow the developer setup linked above. Use the repository's `.editorconfig` and keep formatting changes limited to the files you edit. Before opening a pull request, run the relevant tests and check the staged changes with `git diff --cached --check`.
 
 ## Release checklist
 
