@@ -13,6 +13,8 @@ Emulate the M5Stack Cardputer ADV in your browser. Run JavaScript examples onlin
 
 [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/SHA256SUMS.txt)
 
+[![The hello.js example running on the Cardputer ADV display beside the editor and serial console](docs/screens/hello.png)](https://mdmarinato.github.io/adv-emu/)
+
 <a name="run-a-binary"></a>
 
 ## Quick start
@@ -37,7 +39,7 @@ Use trusted modules and firmware. The local runner listens on loopback. Leave `-
 
 ## Development
 
-Run `python3 -m unittest discover -s tests` for the runner and `node --test tests/*.test.mjs` for examples and sound.
+Start a [development branch](.github/CONTRIBUTING.md#start-a-development-branch). Run `python3 -m unittest discover -s tests` for the runner and `node --test tests/*.test.mjs` for examples and sound.
 
 [Build and test](docs/build.md) · [Build QEMU](docs/build-qemu.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 

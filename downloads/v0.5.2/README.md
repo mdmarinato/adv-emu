@@ -32,3 +32,9 @@ On Debian 13 x86-64 with Chromium, Launcher 3.0.0 opened its 240 × 135 menu wit
 The battery reading is fixed. SD storage, Wi-Fi, the audio codec and expansion I/O are outside this profile.
 
 [Build instructions](https://github.com/mdmarinato/adv-emu/blob/v0.5.2/README.md#build-qemu) · [Validation procedure](https://github.com/mdmarinato/adv-emu/blob/v0.5.2/PROJECT.md#v052)
+
+## Credits and source
+
+ADV-emu by [mdmarinato](https://github.com/mdmarinato) · [Source for 0.5.2](https://github.com/mdmarinato/adv-emu/tree/v0.5.2) · [GPL-3.0-only](https://github.com/mdmarinato/adv-emu/blob/v0.5.2/LICENSE)
+
+Cardputer ADV artwork by David Montero Crespo from Velxio · [AGPL-3.0-or-later](https://github.com/mdmarinato/adv-emu/blob/v0.5.2/assets/velxio/LICENSE) · [QEMU, JSZip and other credits](https://github.com/mdmarinato/adv-emu/blob/v0.5.2/README.md)
