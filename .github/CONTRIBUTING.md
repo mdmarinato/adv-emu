@@ -22,7 +22,7 @@ Follow the developer setup linked above. Use the repository's `.editorconfig` an
 
 ## Release checklist
 
-1. Update `VERSION`, the README, installation guide, project status, changelog and `downloads/vX.Y.Z/README.md`. Use absolute links in the notes. Verify that the runner packages include all referenced files.
+1. Update `VERSION`, the README, installation guide, project status, changelog and `downloads/vX.Y.Z/README.md`. Use absolute links to the matching source tag, license and third-party credits in the notes. Refresh the [interface screenshot](../docs/screens/hello.png) with a running hello.js example when the controls change. Verify that the runner packages include all referenced files.
 2. Run the checks, merge the reviewed change and confirm that CI and Pages pass. Push the matching version tag from the verified main commit. The [release workflow](workflows/release.yml) runs tests and builds both runner archives.
 3. Reuse a published QEMU pair only when the patch and build inputs match. A change to `qemu/` stops automated reuse. Follow the [build guide](../docs/build-qemu.md) and use `qemu/package-release.sh` to prepare matching runtime and source archives before releasing a changed profile.
 4. Download the release into a new folder, run `sha256sum -c SHA256SUMS.txt` and verify the runner with a trusted test image. Commit the published manifest alongside the notes in a follow-up PR. Keep published tags and packages immutable.

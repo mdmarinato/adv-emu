@@ -6,6 +6,10 @@
 
 If you cannot access the form, [request a private channel](https://github.com/mdmarinato/adv-emu/issues/new?title=Private%20contact%20request) with the title alone. Public issues must contain no vulnerability details, logs or attachments.
 
+## Current builds
+
+Include the [release tag](https://github.com/mdmarinato/adv-emu/releases/latest) or commit ID. For a local QEMU run, include the archive name and digest. A minimal example using public inputs helps us reproduce an issue without collecting private firmware.
+
 ## Protect your project
 
 [Verify package hashes](../docs/install.md#verify-the-download) before extracting the runner or QEMU.
