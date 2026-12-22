@@ -6,6 +6,8 @@
 
 The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples in the browser without QEMU. ESP32-S3 binaries require a local runner and QEMU.
 
+The [littleseed Studio](https://mdmarinato.github.io/adv-emu/littleseed/) is a separate browser music tool, not a general firmware runner. [Its generated HTML](https://github.com/mdmarinato/littleseed/blob/main/docs/development.md#hosted-simulator) is built by littleseed and hosted on ADV-emu Pages.
+
 ## Verify the download
 
 For local JavaScript examples, download one ADV-emu archive and `SHA256SUMS.txt`. For native firmware on Debian 13 x86-64, also download the QEMU runtime. Keep the files together in an empty directory.
