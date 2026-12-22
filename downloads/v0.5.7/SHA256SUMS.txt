@@ -1,0 +1,4 @@
+bb96ace4d44bcc99f71e15b6a6b288169e995a498b1eeacc211a1641053a2f81  adv-emu-0.5.7.zip
+b41fab921aecdb1fd1a54f4ad83b56eaf77ee238e8e7f1341114f29a2d609ca3  adv-emu-0.5.7.tar.gz
+893bbdf21391e85962860b12d61450c7b3ff01e861bdc1089db510442b239ec7  qemu-cardputer-linux-x86-64.tar.gz
+adcdf0f169c20f2b5e7747cc7e0eb5883053fa66505ef972800146c0d3f0994f  qemu-cardputer-source.tar.gz
