@@ -21,7 +21,7 @@ For local JavaScript examples, download one ADV-emu archive and `SHA256SUMS.txt`
 
 Verify the archives before extraction. On Windows use `Get-FileHash .\adv-emu-0.5.7.zip -Algorithm SHA256`. On macOS use `shasum -a 256 adv-emu-0.5.7.zip`. Compare each result with the matching filename in `SHA256SUMS.txt`.
 
-On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots. Download the [published hashes](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/SHA256SUMS.txt) from the same release.
+On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots. The repository includes a [copy of the published hashes](../downloads/v0.5.7/SHA256SUMS.txt).
 
 ## Run JavaScript locally
 

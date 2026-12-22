@@ -12,9 +12,11 @@ Launcher image SHA-256 `de1f3f285f9873e4cc083c6e11281e610acfed4049e9b8381b2c752a
 
 ## Release verification
 
-On Debian 13 x86-64 with Python 3.12 and Chromium, all four [0.5.6 packages](downloads/v0.5.6/SHA256SUMS.txt) passed SHA-256 verification. The ZIP and tar.gz runner trees were identical. With the published ZIP and QEMU runtime, Launcher 3.0.0 entered the menu on G0. Right moved the selection from OTA to WUI. Reset produced a second ROM boot with no guest assertions. This was a local check with the missing libfdt runtime supplied separately. A clean installation remains on the roadmap.
+### 0.5.7
 
-The browser tests also exercised the JavaScript timer, G0 by pointer and F1, the unbound F2 key and the sound example. Audio calls were tested programmatically. Speaker output was not measured.
+All four [published archives](downloads/v0.5.7/SHA256SUMS.txt) passed SHA-256 checks. The extracted ZIP and tar.gz trees matched, and both QEMU archives retained the 0.5.6 hashes.
+
+On Debian 13 x86-64 with the libfdt runtime supplied separately, `server.run --check` reported QEMU 9.2.2. The command below booted the verified Launcher 3.0.0 image from the published runner and QEMU packages. After six seconds the guest was still running, with one ROM boot and no observed assertions. Native panel SHA-256 was `f326af5c192f1e38683dea4e246772e69d7bb215364bc3de27476b549839805a`.
 
 To capture the local boot log and LCD checksum, use the released QEMU binary.
 
@@ -23,6 +25,12 @@ python3 -m server.probe Launcher-m5stack-cardputer.bin --cardputer --console usb
   --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa \
   --expect-sha256 de1f3f285f9873e4cc083c6e11281e610acfed4049e9b8381b2c752a4dc4adee
 ```
+
+### 0.5.6
+
+On Debian 13 x86-64 with Python 3.12 and Chromium, all four [0.5.6 packages](downloads/v0.5.6/SHA256SUMS.txt) passed SHA-256 verification. The ZIP and tar.gz runner trees were identical. With the published ZIP and QEMU runtime, Launcher 3.0.0 entered the menu on G0. Right moved the selection from OTA to WUI. Reset produced a second ROM boot with no guest assertions. This was a local check with the missing libfdt runtime supplied separately. A clean installation remains on the roadmap.
+
+The browser tests also exercised the JavaScript timer, G0 by pointer and F1, the unbound F2 key and the sound example. Audio calls were tested programmatically. Speaker output was not measured.
 
 ## Next
 
