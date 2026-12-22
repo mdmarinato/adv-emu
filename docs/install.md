@@ -4,9 +4,7 @@
 
 ## Choose a runtime
 
-The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples in the browser without QEMU. ESP32-S3 binaries require a local runner and QEMU.
-
-The [littleseed Studio](https://mdmarinato.github.io/adv-emu/littleseed/) is a separate browser music tool, not a general firmware runner. [Its generated HTML](https://github.com/mdmarinato/littleseed/blob/main/docs/development.md#hosted-simulator) is built by littleseed and hosted on ADV-emu Pages.
+The [browser emulator](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples without QEMU. To test supported ESP32-S3 firmware for Cardputer ADV, use the local runner and QEMU. An emulator pass does not qualify a physical device.
 
 ## Verify the download
 
