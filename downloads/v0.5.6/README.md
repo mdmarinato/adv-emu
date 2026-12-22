@@ -1,16 +1,18 @@
-# ADV-emu 0.5.6
+# ADV-emu 0.5.6 · Archived
+
+The release attachments are no longer available. The source tag and recorded package hashes are retained for historical verification; for a new installation, use [current downloads](https://github.com/mdmarinato/adv-emu/releases/latest).
 
 Use **F1** for the physical G0 button. JavaScript modules read it through `M5.BtnA`. Replace the old SIDE shortcut or `M5.BtnB` with G0 or a keyboard key.
 
-[Try it online](https://mdmarinato.github.io/adv-emu/) · [Controls](https://github.com/mdmarinato/adv-emu/blob/v0.5.6/docs/controls.md) · [Install and verify](https://github.com/mdmarinato/adv-emu/blob/v0.5.6/docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/SHA256SUMS.txt)
+[Try it online](https://mdmarinato.github.io/adv-emu/) · [Controls](https://github.com/mdmarinato/adv-emu/blob/v0.5.6/docs/controls.md) · [Current install guide](../../docs/install.md) · [Recorded SHA-256](SHA256SUMS.txt)
 
 ## Choose a runtime
 
 | Goal | Start here |
 | --- | --- |
 | Run JavaScript in a browser | Select **hello.js**, then **Run**. Try the sound example with F1 for a beep and Space for a tone. |
-| Run ESP32-S3 firmware locally | Install Python 3.12 or later. Download the runner as [ZIP](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.zip) or [tar.gz](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.tar.gz) and the [Debian 13 x86-64 QEMU runtime](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-linux-x86-64.tar.gz). Verify each file before extraction. |
-| Build QEMU | Use the [matching source archive](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-source.tar.gz) and [build guide](https://github.com/mdmarinato/adv-emu/blob/v0.5.6/docs/build-qemu.md). The QEMU runtime and source are unchanged. |
+| Run ESP32-S3 firmware locally | Follow the [current install guide](../../docs/install.md) and download the runner and QEMU packages for the same published version. The 0.5.6 attachments were withdrawn. If you already hold a copy, compare it with the recorded 0.5.6 hashes. |
+| Build QEMU | Follow the [current build guide](../../docs/build-qemu.md). The QEMU runtime and matching source archives for 0.5.7 retained the 0.5.6 hashes; use the published archives and checksum manifest from the same release. |
 
 [Tests](https://github.com/mdmarinato/adv-emu/blob/v0.5.6/docs/build.md) · [Board support](https://github.com/mdmarinato/adv-emu/blob/v0.5.6/PROJECT.md) · [Changelog](https://github.com/mdmarinato/adv-emu/blob/v0.5.6/CHANGELOG.md)
 

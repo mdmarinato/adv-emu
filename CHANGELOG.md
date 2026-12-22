@@ -17,7 +17,7 @@
 - Updated the button and sound examples. For a second input in a custom module, use a keyboard key such as `M5.Keyboard.wasKeyPressed('space')`.
 - Kept the native QEMU profile and both QEMU archives unchanged.
 
-[Release notes](downloads/v0.5.6/README.md) · [Checksums](downloads/v0.5.6/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6)
+[Archived notes](downloads/v0.5.6/README.md) · [Recorded checksums](downloads/v0.5.6/SHA256SUMS.txt) · [Source tag](https://github.com/mdmarinato/adv-emu/tree/v0.5.6)
 
 ## 0.5.5 · 2026-12-15
 
