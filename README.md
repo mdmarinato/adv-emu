@@ -2,7 +2,7 @@
 
 A QEMU-based emulator and browser testing environment for M5Stack Cardputer ADV firmware.
 
-**[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download 0.5.7](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/adv-emu-0.5.7.zip)** · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/SHA256SUMS.txt)
+**[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download 0.5.7](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/adv-emu-0.5.7.zip)** · [Release notes](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.7) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/SHA256SUMS.txt)
 
 [![Build and tests](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/mdmarinato/adv-emu?label=version)](https://github.com/mdmarinato/adv-emu/releases/latest)
