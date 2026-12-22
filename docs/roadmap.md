@@ -2,10 +2,11 @@
 
 [Documentation](README.md) · [Project evidence](../PROJECT.md)
 
-## Available in 0.5.6
+## Available in 0.5.7
 
 - Six JavaScript examples for display, buttons, keyboard, audio and storage.
 - Native Cardputer ADV LCD, keypad, G0 and serial console with a patched QEMU 9.2.2 build.
+- Instrumented firmware can stream signed 16-bit PCM and use a 1 MiB scratch card through the UART bridge.
 - Verified runner archives, matching QEMU runtime and source, and scheduled public checks.
 
 ## Next checks

@@ -2,11 +2,14 @@
 
 [Hosted interface](https://mdmarinato.github.io/adv-emu/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
-## Unreleased
+## 0.5.7 · 2026-12-22
 
-- The local runner prevents MIME sniffing and omits the referrer on outgoing links. Tagged builds check the latest public QEMU packages against the board profile.
+- Check the QEMU executable and runtime libraries before replacing a running guest. Run `python3 -m server.run --check` for a standalone check.
+- Decode signed 16-bit PCM alongside 8-bit audio. Instrumented firmware can use a 1 MiB scratch card over UART. The card survives guest resets and clears when you load a new image.
+- Keep the selected example in sync when downloads finish out of order. Updated keyboard legends leave key mappings unchanged.
+- The local runner prevents MIME sniffing and omits outgoing referrers. The QEMU binary and matching source are unchanged from 0.5.6.
 
-- Matched the top control labels and secondary keyboard markings to the Cardputer ADV. The power switch is illustrative. Key mappings are unchanged.
+[Release notes](downloads/v0.5.7/README.md) · [Checksums](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.7)
 
 ## 0.5.6 · 2026-12-15
 

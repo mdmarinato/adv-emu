@@ -9,9 +9,9 @@ Emulate the M5Stack Cardputer ADV in your browser. Run JavaScript examples onlin
 
 [Quick start](#quick-start) · [Guides](docs/README.md) · [Developer setup](docs/build.md#local-checks) · [Contribute](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
-**[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download ADV-emu 0.5.6](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/adv-emu-0.5.6.zip)**
+**[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download ADV-emu 0.5.7](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/adv-emu-0.5.7.zip)**
 
-[Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/SHA256SUMS.txt)
+[Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/SHA256SUMS.txt)
 
 [![The hello.js example running on the Cardputer ADV display beside the editor and serial console](docs/screens/hello.png)](https://mdmarinato.github.io/adv-emu/)
 
@@ -30,7 +30,7 @@ Emulate the M5Stack Cardputer ADV in your browser. Run JavaScript examples onlin
 | Task | Guide |
 | --- | --- |
 | Try examples | [Controls and keyboard](docs/controls.md) · [M5 adapter](src/api/m5.js) |
-| Run native firmware | [Start the local runner](docs/install.md#start-the-local-runner) · [QEMU for Debian 13 x86-64](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.6/qemu-cardputer-linux-x86-64.tar.gz) |
+| Run native firmware | [Start the local runner](docs/install.md#start-the-local-runner) · [QEMU for Debian 13 x86-64](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/qemu-cardputer-linux-x86-64.tar.gz) |
 | Check compatibility | [Board support and boot evidence](PROJECT.md) · [Connect from GitHub Pages](docs/install.md#connect-from-github-pages) |
 
 Use trusted modules and firmware. The local runner listens on loopback. Leave `--allow-pages` off when using the bundled interface.
@@ -43,7 +43,7 @@ Start a [development branch](.github/CONTRIBUTING.md#start-a-development-branch)
 
 [Build and test](docs/build.md) · [Build QEMU](docs/build-qemu.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-[Current release 0.5.6](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6) · [Downloads and earlier versions](downloads/README.md)
+[Current release 0.5.7](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.7) · [Downloads and earlier versions](downloads/README.md)
 
 ## Support and security
 
