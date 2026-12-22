@@ -11,4 +11,6 @@
 
 ## Earlier versions
 
-[0.5.6 release notes](v0.5.6/README.md) · [0.5.5 source and hashes](v0.5.5/README.md) · [0.5.2 original packages](v0.5.2/README.md) · [All source tags](https://github.com/mdmarinato/adv-emu/tags) · [Changelog](../CHANGELOG.md)
+The 0.5.3–0.5.6 source tags remain for historical reference; their release attachments are no longer available. Use the stable release above for current packages.
+
+[0.5.6 archived source and hashes](v0.5.6/README.md) · [0.5.5 source and hashes](v0.5.5/README.md) · [0.5.2 original packages](v0.5.2/README.md) · [All source tags](https://github.com/mdmarinato/adv-emu/tags) · [Changelog](../CHANGELOG.md)
