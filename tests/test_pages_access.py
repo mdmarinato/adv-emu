@@ -1,12 +1,13 @@
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
+import socket
 from threading import Thread
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from server.run import Handler, PAGES_ORIGIN, Session
+from server.run import API_METHODS, Handler, PAGES_ORIGIN, Session
 
 
 class PagesAccessTests(unittest.TestCase):
@@ -51,6 +52,57 @@ class PagesAccessTests(unittest.TestCase):
         })
         self.assertEqual(status, 204)
         self.assertEqual(headers["Access-Control-Allow-Private-Network"], "true")
+
+    def test_preflight_uses_only_the_configured_method(self):
+        for path, method in API_METHODS.items():
+            with self.subTest(path=path):
+                status, headers = self.request("OPTIONS", path, **{
+                    "Origin": PAGES_ORIGIN,
+                    "Access-Control-Request-Method": method,
+                    "Access-Control-Request-Headers": "content-type",
+                })
+                self.assertEqual(status, 204)
+                self.assertEqual(headers["Access-Control-Allow-Methods"], method)
+                self.assertEqual(headers["Access-Control-Allow-Origin"], PAGES_ORIGIN)
+                wrong = "POST" if method == "GET" else "GET"
+                status, headers = self.request("OPTIONS", path, **{
+                    "Origin": PAGES_ORIGIN, "Access-Control-Request-Method": wrong,
+                })
+                self.assertEqual(status, 403)
+                self.assertNotIn("Access-Control-Allow-Methods", headers)
+        status, headers = self.request("OPTIONS", "/api/unknown", **{
+            "Origin": PAGES_ORIGIN, "Access-Control-Request-Method": "POST",
+        })
+        self.assertEqual(status, 403)
+        self.assertNotIn("Access-Control-Allow-Methods", headers)
+
+    def test_preflight_does_not_reflect_request_headers(self):
+        # The high-level HTTP client rejects multiline values. Send a benign
+        # synthetic raw header fixture directly to this disposable local server
+        # to exercise the real request parser and response serialization.
+        prefix = (f"OPTIONS /api/run/app HTTP/1.1\r\n"
+                  f"Host: 127.0.0.1:{self.server.server_port}\r\n"
+                  f"Origin: {PAGES_ORIGIN}\r\n"
+                  "Connection: close\r\n"
+                  "Access-Control-Request-Method: POST\r\n").encode("ascii")
+        for suffix, expected_status in (
+            (b"\tX-Fixture: not-a-response-header\r\n\r\n", 403),
+            (b"X-Fixture: not-a-response-header\r\n\r\n", 204),
+        ):
+            with self.subTest(expected_status=expected_status):
+                with socket.create_connection(("127.0.0.1", self.server.server_port), timeout=5) as conn:
+                    conn.sendall(prefix + suffix)
+                    response = bytearray()
+                    while chunk := conn.recv(4096):
+                        response.extend(chunk)
+                raw_headers = bytes(response).split(b"\r\n\r\n", 1)[0]
+                self.assertIn(f" {expected_status} ".encode("ascii"), raw_headers.split(b"\r\n", 1)[0])
+                self.assertNotIn(b"X-Fixture", raw_headers)
+                self.assertNotIn(b"not-a-response-header", raw_headers)
+                if expected_status == 204:
+                    self.assertIn(b"Access-Control-Allow-Methods: POST", raw_headers)
+                else:
+                    self.assertNotIn(b"Access-Control-Allow-Methods", raw_headers)
 
     def test_pages_access_is_opt_in_and_checks_the_host_and_origin(self):
         for method, path, headers in (

@@ -266,15 +266,18 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_OPTIONS(self):
         path = urlsplit(self.path).path
-        method = self.headers.get("Access-Control-Request-Method")
+        requested_method = self.headers.get("Access-Control-Request-Method")
+        allowed_method = API_METHODS.get(path)
         headers = {header.strip().lower() for header in
                    self.headers.get("Access-Control-Request-Headers", "").split(",") if header.strip()}
         if (not self.pages_request() or not self.valid_origin(api=True)
-                or method != API_METHODS[path] or headers - {"content-type"}):
+                or allowed_method is None or requested_method != allowed_method
+                or headers - {"content-type"}):
             self.reply(403, {"error": "This origin or API request is not allowed."})
             return
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Methods", method)
+        # Emit the server's fixed API policy, never the request header value.
+        self.send_header("Access-Control-Allow-Methods", allowed_method)
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         if self.headers.get("Access-Control-Request-Private-Network") == "true":
             self.send_header("Access-Control-Allow-Private-Network", "true")
