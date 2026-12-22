@@ -18,6 +18,8 @@ permissions:
 jobs:
   checks:
     uses: ./.github/workflows/ci.yml
+    with:
+      source_ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.sha }}
   assets:
     needs: checks
     runs-on: ubuntu-24.04
@@ -26,15 +28,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          ref: ${{ needs.checks.outputs.tested_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify release inputs and build runner packages
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          TESTED_SHA: ${{ needs.checks.outputs.tested_sha }}
         run: |
           set -euo pipefail
+          [[ "$TESTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta)?$ ]]
+          test "$(git rev-parse HEAD)" = "$TESTED_SHA"
+          test "$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")" = "$TESTED_SHA"
           test "$RELEASE_TAG" = "v$(cat VERSION)"
           git merge-base --is-ancestor HEAD origin/main
           python3 .github/check-references.py
@@ -64,9 +70,19 @@ jobs:
           (cd release && sha256sum *.zip *.tar.gz > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
+            if [[ "$RELEASE_TAG" == *-beta ]]; then
+              test "$(gh release view "$RELEASE_TAG" --json isPrerelease --jq .isPrerelease)" = true || {
+                echo "::error::Mark the beta draft as a prerelease before uploading packages."
+                exit 1
+              }
+            fi
             gh release upload "$RELEASE_TAG" --clobber release/*
           else
             test -n "$QEMU_TAG"
-            gh release create "$RELEASE_TAG" release/* --verify-tag \
+            release_flags=()
+            if [[ "$RELEASE_TAG" == *-beta ]]; then
+              release_flags+=(--prerelease --latest=false)
+            fi
+            gh release create "$RELEASE_TAG" release/* --verify-tag "${release_flags[@]}" \
               --title "ADV-emu ${RELEASE_TAG#v}" --notes-file "downloads/$RELEASE_TAG/README.md"
           fi
