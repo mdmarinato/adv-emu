@@ -321,14 +321,20 @@ class Handler(SimpleHTTPRequestHandler):
         allowed = path in ("/", "/index.html") or path.startswith(
             ("/css/", "/src/", "/assets/", "/firmware/examples/")
         )
-        target = (ROOT / path.lstrip("/")).resolve()
-        if not self.valid_origin() or not allowed or not target.is_relative_to(ROOT):
+        # Local UI folders can also contain ignored files in a development
+        # checkout. Do not expose dotfiles, aliases or platform-specific path
+        # separators. "/" is an explicit index, never a directory listing.
+        if (not self.valid_origin() or not allowed or "\\" in path or ":" in path
+                or "\x00" in path or any(part.startswith(".") for part in path.split("/"))):
             self.send_error(404)
             return None
-        if path != "/" and not target.is_file():
-            self.send_error(404)
-            return None
-        if ".." in path.split("/"):
+        candidate = ROOT / (path.lstrip("/") if path != "/" else "index.html")
+        try:
+            target = candidate.resolve(strict=True)
+            safe = target == candidate and target.is_relative_to(ROOT) and target.is_file()
+        except (OSError, RuntimeError, ValueError):
+            safe = False
+        if not safe:
             self.send_error(404)
             return None
         return super().send_head()

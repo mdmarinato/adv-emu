@@ -16,6 +16,7 @@ Include the [release tag](https://github.com/mdmarinato/adv-emu/releases/latest)
 
 - Only run JavaScript, ZIP modules and firmware from trusted sources. Browser modules execute with page permissions. Keep sensitive information out of browser storage.
 - Keep the runner on loopback. The optional `--allow-pages` flag permits the entire `https://mdmarinato.github.io` origin. Leave it disabled when using the bundled interface. Stop the service when finished.
+- The bundled runner serves only its interface directories, not dotfiles, symbolic links or directory listings. Keep private inputs outside those directories. A general-purpose static web server does not apply these runner-specific checks; use a clean, verified archive for browser-only experiments.
 - Keep proprietary binaries, console logs containing secrets and personal paths out of public issues.
 
 [Latest release](https://github.com/mdmarinato/adv-emu/releases/latest) · [Report an ordinary bug](https://github.com/mdmarinato/adv-emu/issues/new?template=bug_report.md) · [Contributing](CONTRIBUTING.md)

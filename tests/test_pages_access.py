@@ -2,6 +2,9 @@ from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from threading import Thread
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from server.run import Handler, PAGES_ORIGIN, Session
 
@@ -67,3 +70,66 @@ class PagesAccessTests(unittest.TestCase):
         self.assertEqual(status, 403)
         self.assertNotIn("Access-Control-Allow-Origin", headers)
         self.assertEqual(self.request("GET", "/api/state")[0], 200)
+
+
+class StaticBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        (self.root / "index.html").write_text("public interface")
+        (self.root / "src").mkdir()
+        (self.root / "src" / "main.js").write_text("export const visible = true;")
+        (self.root / "src" / ".env").write_text("FIXTURE_ONLY")
+        (self.root / "private").mkdir()
+        (self.root / "private" / "fixture.txt").write_text("FIXTURE_ONLY")
+        context = patch("server.run.ROOT", self.root)
+        context.start()
+        self.addCleanup(context.stop)
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.server.session = Session(None, None)
+        self.server.allow_pages = False
+        thread = Thread(target=self.server.serve_forever)
+        thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(thread.join)
+        self.addCleanup(self.server.shutdown)
+
+    def request(self, method, path):
+        connection = HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        try:
+            connection.request(method, path)
+            response = connection.getresponse()
+            return response.status, response.read()
+        finally:
+            connection.close()
+
+    def test_ui_files_are_accessible_but_hidden_files_are_not(self):
+        for method in ("GET", "HEAD"):
+            with self.subTest(method=method):
+                self.assertEqual(self.request(method, "/")[0], 200)
+                self.assertEqual(self.request(method, "/src/main.js")[0], 200)
+                for path in ("/src/.env", "/src/%2eenv", "/src/", "/private/fixture.txt",
+                             "/src/../private/fixture.txt", "/src/%2e%2e/private/fixture.txt",
+                             "/src/%5cprivate%5cfixture.txt", "/src/main.js%00", "/src/main.js:alternate"):
+                    self.assertEqual(self.request(method, path)[0], 404)
+
+    def test_static_symlink_cannot_alias_private_or_external_files(self):
+        external = TemporaryDirectory()
+        self.addCleanup(external.cleanup)
+        external_file = Path(external.name) / "fixture.txt"
+        external_file.write_text("FIXTURE_ONLY")
+        try:
+            (self.root / "src" / "alias.txt").symlink_to(self.root / "private" / "fixture.txt")
+            (self.root / "src" / "linked").symlink_to(self.root / "private", target_is_directory=True)
+            (self.root / "src" / "public-alias.js").symlink_to(self.root / "src" / "main.js")
+            (self.root / "src" / "external.txt").symlink_to(external_file)
+            (self.root / "index.html").unlink()
+            (self.root / "index.html").symlink_to(external_file)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symbolic links are unavailable on this host.")
+        for method in ("GET", "HEAD"):
+            for path in ("/src/alias.txt", "/src/linked/fixture.txt", "/src/public-alias.js",
+                         "/src/external.txt", "/", "/index.html"):
+                with self.subTest(method=method, path=path):
+                    self.assertEqual(self.request(method, path)[0], 404)
