@@ -10,22 +10,22 @@ The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript ex
 
 For local JavaScript examples, download one ADV-emu archive and `SHA256SUMS.txt`. For native firmware on Debian 13 x86-64, also download the QEMU runtime. Keep the files together in an empty directory.
 
-[Release 0.5.6](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.6)
+[Release 0.5.7](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.7)
 
 | File | Purpose |
 | --- | --- |
-| `adv-emu-0.5.6.zip` or `adv-emu-0.5.6.tar.gz` | Local runner, interface, examples, documentation and tests |
+| `adv-emu-0.5.7.zip` or `adv-emu-0.5.7.tar.gz` | Local runner, interface, examples, documentation and tests |
 | `qemu-cardputer-linux-x86-64.tar.gz` | Native Cardputer ADV runtime for Debian 13 x86-64 |
 | `qemu-cardputer-source.tar.gz` | Optional matching [QEMU source and build inputs](build-qemu.md) |
 | `SHA256SUMS.txt` | SHA-256 hashes for the four named packages |
 
-Verify the archives before extraction. On Windows use `Get-FileHash .\adv-emu-0.5.6.zip -Algorithm SHA256`. On macOS use `shasum -a 256 adv-emu-0.5.6.zip`. Compare each result with the matching filename in `SHA256SUMS.txt`.
+Verify the archives before extraction. On Windows use `Get-FileHash .\adv-emu-0.5.7.zip -Algorithm SHA256`. On macOS use `shasum -a 256 adv-emu-0.5.7.zip`. Compare each result with the matching filename in `SHA256SUMS.txt`.
 
-On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots. A [copy of the published hashes](../downloads/v0.5.6/SHA256SUMS.txt) is in the repository.
+On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots. Download the [published hashes](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/SHA256SUMS.txt) from the same release.
 
 ## Run JavaScript locally
 
-Extract the verified ADV-emu archive. In the extracted `adv-emu-0.5.6` directory, start a static server with Python 3.12 or later.
+Extract the verified ADV-emu archive. In the extracted `adv-emu-0.5.7` directory, start a static server with Python 3.12 or later.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -37,11 +37,11 @@ Open <http://127.0.0.1:8000/>, choose **JavaScript module**, select **hello.js**
 
 The optional `--check` command runs the local QEMU version probe without starting a guest. A missing `libfdt.so.1` on Debian requires `libfdt1`. JavaScript examples run independently.
 
-On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.6.tar.gz`.
+On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.7.tar.gz`.
 
 ```sh
-unzip adv-emu-0.5.6.zip
-cd adv-emu-0.5.6
+unzip adv-emu-0.5.7.zip
+cd adv-emu-0.5.7
 tar -xzf ../qemu-cardputer-linux-x86-64.tar.gz
 ```
 
