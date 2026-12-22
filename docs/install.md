@@ -4,7 +4,7 @@
 
 ## Choose a runtime
 
-The [hosted interface](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples in the browser without QEMU. ESP32-S3 binaries require a local runner and QEMU.
+The [browser emulator](https://mdmarinato.github.io/adv-emu/) runs JavaScript examples without QEMU. To test supported ESP32-S3 firmware for Cardputer ADV, use the local runner and QEMU. An emulator pass does not qualify a physical device.
 
 ## Verify the download
 

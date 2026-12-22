@@ -1,13 +1,13 @@
 # ADV-emu
 
+Test supported ESP32-S3 firmware for M5Stack Cardputer ADV with a local QEMU runner, or run JavaScript examples in the browser.
+
 **[Open ADV-emu](https://mdmarinato.github.io/adv-emu/)** · **[Download 0.5.7](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/adv-emu-0.5.7.zip)** · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.7/SHA256SUMS.txt)
 
 [![Build and tests](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/ci.yml)
 [![Latest stable release](https://img.shields.io/github/v/release/mdmarinato/adv-emu?label=version)](https://github.com/mdmarinato/adv-emu/releases/latest)
 [![Project license, GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 [![Hosted interface](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml/badge.svg?branch=main)](https://github.com/mdmarinato/adv-emu/actions/workflows/live.yml)
-
-Run JavaScript for the M5Stack Cardputer ADV in the browser, or test ESP32-S3 firmware with a local QEMU runner.
 
 [![The hello.js example on the Cardputer ADV display](docs/screens/hello.png)](https://mdmarinato.github.io/adv-emu/)
 
