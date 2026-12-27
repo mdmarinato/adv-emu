@@ -1,4 +1,4 @@
-# ADV-emu
+# Cardputer ADV emulator
 
 A QEMU-based emulator and browser testing environment for M5Stack Cardputer ADV firmware.
 
