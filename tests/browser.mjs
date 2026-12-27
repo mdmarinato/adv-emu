@@ -70,8 +70,27 @@ try {
   await page.waitForFunction(() => document.querySelector('#console').innerText.includes('HTTP 404'));
   assert.equal(await page.inputValue('#examples'), '');
   assert.match(await page.inputValue('#code'), /Space = tone/);
+  // Hold the local file read until a newer edit has reached the editor.
+  await page.evaluate(() => {
+    const input = document.querySelector('#file');
+    const load = input.onchange;
+    input.onchange = event => {
+      const file = input.files[0];
+      const text = file.text();
+      file.text = () => new Promise(resolve => { window.finishRead = () => resolve(text); });
+      window.loading = load(event);
+    };
+  });
+  await page.setInputFiles('#file', {
+    name: 'slow.js', mimeType: 'text/javascript', buffer: Buffer.from('export function setup() {}')
+  });
+  const edit = 'export function setup() { /* keep this edit */ }';
+  await page.fill('#code', edit);
+  await page.evaluate(async () => { window.finishRead(); await window.loading; });
+  assert.equal(await page.inputValue('#code'), edit);
+  assert.doesNotMatch(await page.textContent('#console'), /Loaded: slow\.js/);
   assert.deepEqual(errors, []);
-  console.log('All examples, reversed response order and failed loads passed.');
+  console.log('All examples, out-of-order and failed loads, and edits during file reads passed.');
 } finally {
   await browser.close();
 }
