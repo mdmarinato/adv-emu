@@ -8,6 +8,8 @@ Choose **JavaScript module** in the browser panel. Run an example or load a `.js
 
 Select **hello.js** and press **Run**. The display shows **ADV-emu ok** and an increasing millisecond counter. Press **Stop** to pause the loop or **Reset** to restart the loaded module.
 
+Editing the source while a file or example loads keeps your changes and cancels the pending load. Press **Run** to start the edited module.
+
 | Example | Try it |
 | --- | --- |
 | [hello.js](../firmware/examples/hello.js) | Check text rendering and time. |

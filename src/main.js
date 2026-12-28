@@ -128,7 +128,10 @@ function cancelExample() {
   $('#run').disabled = false;
   sel.selectedIndex = -1;
 }
-editor.addEventListener('input', cancelExample);
+editor.addEventListener('input', () => {
+  ++loadRevision;
+  cancelExample();
+});
 async function openExample(name) {
   const revision = ++exampleRevision;
   ++loadRevision;
