@@ -1,5 +1,11 @@
 # ADV-emu project status
 
+## v0.5.8
+
+- Preserve newer editor changes when module requests finish late.
+- Restrict the local runner to public interface files and return explicit allowed CORS methods.
+- Retain the QEMU binary and matching source from 0.5.7. Emulator tests do not qualify a physical Cardputer ADV.
+
 ## v0.5.7
 
 The [release](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.7) checks the QEMU runtime before replacing an active guest and reuses the verified 0.5.6 QEMU archives. The JavaScript profile exposes one user button, G0, matching the [official schematic](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1178/Sch_M5CardputerAdv_v1.0_2025_06_20_17_19_58.pdf) and [M5Cardputer API](https://github.com/m5stack/M5Cardputer/blob/master/src/M5Cardputer.h). [Install and verify](docs/install.md)

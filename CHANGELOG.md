@@ -2,6 +2,12 @@
 
 [Hosted interface](https://mdmarinato.github.io/adv-emu/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
+## 0.5.8 · 2026-12-28
+
+- Preserve newer editor changes when module requests finish late.
+- Restrict the local runner to public interface files and return explicit allowed CORS methods.
+- Retain the QEMU binary and matching source from 0.5.7. Emulator tests do not qualify a physical Cardputer ADV.
+
 ## 0.5.7 · 2026-12-22
 
 - Check the QEMU executable and runtime libraries before replacing a running guest. Run `python3 -m server.run --check` for a standalone check.
