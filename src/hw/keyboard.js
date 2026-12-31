@@ -15,24 +15,31 @@ export function codeToKey(code) {
 }
 
 export class Keyboard {
-  constructor() { this.down = new Map(); this.prev = new Set(); }
+  constructor() { this.down = new Map(); this.pressed = new Set(); this.released = new Set(); }
 
   press(name, input = name) {
-    if (!this.down.has(name)) this.down.set(name, new Set());
+    if (!this.down.has(name)) {
+      this.down.set(name, new Set());
+      this.pressed.add(name);
+    }
     this.down.get(name).add(input);
   }
 
   release(name, input = name) {
     const inputs = this.down.get(name);
-    if (inputs?.delete(input) && inputs.size === 0) this.down.delete(name);
+    if (inputs?.delete(input) && inputs.size === 0) {
+      this.down.delete(name);
+      this.released.add(name);
+    }
   }
 
   // Call once per frame after the firmware loop.
-  update() { this.prev = new Set(this.down.keys()); }
+  update() { this.pressed.clear(); this.released.clear(); }
 
   isPressed(name) { return this.down.has(name); }
-  wasPressed(name) { return this.down.has(name) && !this.prev.has(name); }
-  wasReleased(name) { return !this.down.has(name) && this.prev.has(name); }
+  wasPressed(name) { return this.pressed.has(name); }
+  wasReleased(name) { return this.released.has(name); }
+  justPressedKeys() { return [...this.pressed]; }
   pressedKeys() { return [...this.down.keys()]; }
   isShift() { return this.down.has('shift'); }
 
@@ -50,6 +57,10 @@ export class Keyboard {
       const k = codeToKey(e.code);
       if (k) this.release(k, e.code);
     });
-    target.addEventListener('blur', () => this.down.clear());
+    target.addEventListener('blur', () => {
+      for (const name of this.down.keys()) this.released.add(name);
+      this.down.clear();
+      this.pressed.clear();
+    });
   }
 }

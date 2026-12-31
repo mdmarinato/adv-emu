@@ -44,7 +44,7 @@ class PagesAccessTests(unittest.TestCase):
         status, headers = self.request("GET", "/api/state?audio=0", Origin=PAGES_ORIGIN)
         self.assertEqual(status, 200)
         self.assertEqual(headers["Access-Control-Allow-Origin"], PAGES_ORIGIN)
-        status, headers = self.request("OPTIONS", "/api/run/app", **{
+        status, headers = self.request("OPTIONS", "/api/run/app?fence=" + "0" * 32, **{
             "Origin": PAGES_ORIGIN,
             "Access-Control-Request-Method": "POST",
             "Access-Control-Request-Headers": "content-type",

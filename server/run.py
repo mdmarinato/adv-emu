@@ -12,6 +12,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import threading
 from urllib.parse import unquote, urlsplit
+from uuid import uuid4
 
 from server.flash import FLASH_SIZE, ImageError, Profile, build_flash
 from server import qmp, runtime
@@ -43,6 +44,10 @@ PANEL_KEYS = set("abcdefghijklmnopqrstuvwxyz0123456789") | {
 }
 
 
+class UploadCancelled(ImageError):
+    """A Stop operation invalidated this upload before it could start."""
+
+
 class Session:
     def __init__(self, qemu, profile, console="uart0", cardputer=False):
         self.qemu = qemu
@@ -53,8 +58,18 @@ class Session:
         self.directory = None
         self.lock = threading.Lock()
         self.lifecycle = threading.Lock()
+        self.run_fence = uuid4().hex
         self.process = None
         self.serial = bytearray()
+        self.pending_serial = b""
+        self.qemu_error = None
+        if not qemu:
+            self.qemu_error = "QEMU unavailable. Install Espressif QEMU or specify --qemu."
+        else:
+            try:
+                runtime.check(qemu, patched=self.cardputer or self.console == "usb-serial-jtag")
+            except ImageError as error:
+                self.qemu_error = str(error)
         self.screen = None
         self.audio = deque(maxlen=96)
         self.audio_cursor = 0
@@ -63,12 +78,29 @@ class Session:
         self.guest_assertions = 0
         self.bridge_detected = False
 
-    def start(self, data, kind):
-        if not self.qemu:
-            raise ImageError("QEMU is unavailable. Install Espressif QEMU or specify --qemu.")
+    def current_fence(self):
+        with self.lock:
+            return self.run_fence
+
+    def start(self, data, kind, *, fence=None):
+        if fence is None:
+            fence = self.current_fence()
         with self.lifecycle:
+            # Check under the same lifecycle lock as Stop. A queued or partly
+            # uploaded request cannot create a guest after Stop acknowledges.
+            if fence != self.current_fence():
+                raise UploadCancelled("Upload cancelled by Stop. Select Run to start again.")
+            if not self.qemu:
+                raise ImageError("QEMU is unavailable. Install Espressif QEMU or specify --qemu.")
             flash = build_flash(data, kind, self.profile)
-            runtime.version(self.qemu)
+            try:
+                runtime.check(self.qemu, patched=self.cardputer or self.console == "usb-serial-jtag")
+            except ImageError as error:
+                with self.lock:
+                    self.qemu_error = str(error)
+                raise
+            with self.lock:
+                self.qemu_error = None
             directory = TemporaryDirectory(prefix="adv-emu-")
             path = Path(directory.name) / "flash.bin"
             try:
@@ -97,6 +129,7 @@ class Session:
                 self.directory = path.parent
                 self.generation += 1
                 self.serial.clear()
+                self.pending_serial = b""
                 self.screen = None
                 self.audio.clear()
                 self.audio_cursor = 0
@@ -121,14 +154,26 @@ class Session:
                             if len(pending) > SERIAL_LIMIT:
                                 self.append_serial(pending)
                                 pending.clear()
+                            # Expose ordinary prompts immediately without duplicating
+                            # bytes when their line later completes. Keep incomplete
+                            # UART bridge packets private until record_line parses them.
+                            self.pending_serial = self.serial_preview(pending)
             with self.lock:
-                if self.process is process and pending:
-                    self.append_serial(pending)
+                if self.process is process:
+                    self.append_serial(self.serial_preview(pending))
+                    self.pending_serial = b""
         finally:
             process.wait()
             with self.lock:
                 process.stdin.close()
             directory.cleanup()
+
+    @staticmethod
+    def serial_preview(pending):
+        bridge = b"ADVEMU "
+        if pending.startswith(bridge) or bridge.startswith(pending):
+            return b""
+        return bytes(pending)
 
     def append_serial(self, message):
         self.serial.extend(message)
@@ -205,6 +250,8 @@ class Session:
 
     def stop(self):
         with self.lifecycle:
+            with self.lock:
+                self.run_fence = uuid4().hex
             self._stop()
 
     def monitor(self, operation):
@@ -220,12 +267,15 @@ class Session:
             offset = max(0, audio_from - first) if audio_from is not None else len(self.audio)
             return {
                 "generation": self.generation,
+                "runFence": self.run_fence,
                 "lcd": self.screen,
                 "audio": list(self.audio)[offset:],
                 "audioCursor": self.audio_cursor,
                 "running": self.process is not None and code is None,
                 "exitCode": code,
-                "serial": self.serial.decode("utf-8", errors="replace"),
+                "serial": (self.serial + self.pending_serial)[-SERIAL_LIMIT:].decode("utf-8", errors="replace"),
+                "qemuAvailable": self.qemu_error is None,
+                "qemuError": self.qemu_error,
                 "applicationProfile": self.profile is not None,
                 "romBoots": self.rom_boots,
                 "guestAssertions": self.guest_assertions,
@@ -382,7 +432,18 @@ class Handler(SimpleHTTPRequestHandler):
                 if len(data) != size:
                     raise ImageError("Incomplete serial input.")
                 session.input(data)
-            elif self.path in ("/api/run/app", "/api/run/flash"):
+            elif urlsplit(self.path).path in ("/api/run/app", "/api/run/flash"):
+                target = urlsplit(self.path)
+                # Current clients carry a server-issued fence, so even handler
+                # scheduling after Stop cannot revive an earlier upload. Legacy
+                # clients snapshot it before the body read for compatibility.
+                if target.query:
+                    fence = target.query.removeprefix("fence=")
+                    if (not target.query.startswith("fence=") or len(fence) != 32
+                            or any(c not in "0123456789abcdef" for c in fence)):
+                        raise ImageError("Invalid upload fence.")
+                else:
+                    fence = session.current_fence()
                 if self.headers.get_content_type() != "application/octet-stream":
                     self.reply(415, {"error": "Upload a binary file."})
                     return
@@ -393,11 +454,13 @@ class Handler(SimpleHTTPRequestHandler):
                 data = self.rfile.read(size)
                 if len(data) != size:
                     raise ImageError("Incomplete upload.")
-                session.start(data, self.path.rsplit("/", 1)[1])
+                session.start(data, target.path.rsplit("/", 1)[1], fence=fence)
             else:
                 self.reply(404, {"error": "Unknown endpoint."})
                 return
             self.reply(200, session.state())
+        except UploadCancelled as error:
+            self.reply(409, {"error": str(error)})
         except ValueError as error:
             self.reply(400, {"error": str(error)})
         except OSError as error:
@@ -428,7 +491,7 @@ def main():
         if not qemu:
             parser.error("QEMU not found. Specify --qemu or use the JavaScript runner.")
         try:
-            print(runtime.version(qemu))
+            print(runtime.check(qemu, patched=args.cardputer or args.console == "usb-serial-jtag"))
         except ImageError as error:
             parser.error(str(error))
         return
@@ -437,8 +500,8 @@ def main():
         server.session = session
         server.allow_pages = args.allow_pages
         print(f"ADV-emu at http://127.0.0.1:{server.server_port}", flush=True)
-        if not session.qemu:
-            print("QEMU unavailable. The JavaScript runner is still available.", flush=True)
+        if session.qemu_error:
+            print(f"{session.qemu_error} The JavaScript runner is still available.", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

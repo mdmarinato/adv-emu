@@ -40,7 +40,7 @@ export function bindMomentary(el, down, up) {
   });
 }
 
-export function renderKeypad(root, kb) {
+export function renderKeypad(root, kb, touch = false) {
   root.innerHTML = '';
   const els = new Map();
   for (const row of KEY_LAYOUT) {
@@ -52,11 +52,13 @@ export function renderKeypad(root, kb) {
       b.className = 'key';
       b.dataset.key = k;
       b.setAttribute('aria-label', k === 'space' ? 'Space' : KEY_LABELS[k] ?? k.toUpperCase());
-      if (legends.has(k)) {
+      if (touch) {
+        b.textContent = k === 'space' ? 'Space' : (KEY_LABELS[k] ?? k).toUpperCase();
+      } else if (legends.has(k)) {
         b.textContent = legends.get(k);
         b.title = b.getAttribute('aria-label') + ' · ' + b.textContent;
       }
-      bindMomentary(b, () => kb.press(k), () => kb.release(k));
+      bindMomentary(b, () => kb.press(k, b), () => kb.release(k, b));
       els.set(k, b);
       r.append(b);
     }

@@ -33,6 +33,13 @@
         <div id="keypad" role="group" aria-label="Cardputer keyboard"></div>
       </div>
     </div>
+    <section id="touch-controls" aria-label="Touch keyboard and controls">
+      <div class="touch-actions">
+        <button id="touch-g0" type="button" aria-label="BtnG0 (F1)">G0</button>
+        <button id="touch-reset" type="button" aria-label="BtnRst (Reset)">Reset</button>
+      </div>
+      <div id="touch-keypad" role="group" aria-label="Touch keyboard"></div>
+    </section>
     <div class="device-footer">
       <a href="https://github.com/mdmarinato/adv-emu/tree/main/assets/velxio">Board artwork by Velxio</a>
     </div>
@@ -60,6 +67,7 @@
         <button class="control" id="connect-local" type="button" hidden>Connect to local ADV-emu</button>
         <p id="binary-status" role="status">Start the local service to run a binary.</p>
       </div>
+      <p id="binary-error" role="alert" hidden></p>
       <p id="binary-transport">QEMU console uses UART0. The virtual display and audio require the firmware UART bridge.</p>
       <pre id="binary-console" role="log" aria-label="QEMU serial output" tabindex="0"></pre>
       <form class="toolbar" id="serial-input">

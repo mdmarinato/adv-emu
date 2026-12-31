@@ -25,13 +25,13 @@ Editing the source while a file or example loads keeps your changes and cancels 
 | --- | --- | --- | --- |
 | G0 | F1 | `M5.BtnA` | GPIO0 button |
 
-Focus the display before pressing F1. The physical ON/OFF switch controls power. Reset restarts the active module or guest. See the [board guide](https://docs.m5stack.com/en/core/Cardputer-Adv) and [official library](https://github.com/m5stack/M5Cardputer/blob/master/src/M5Cardputer.h).
+Focus the display before pressing F1. On a narrow screen the dedicated touch keyboard provides larger targets, plus G0 and Reset buttons. Input transitions that happen between display frames are retained until the next frame. The physical ON/OFF switch controls power. Reset restarts the active module or guest. See the [board guide](https://docs.m5stack.com/en/core/Cardputer-Adv) and [official library](https://github.com/m5stack/M5Cardputer/blob/master/src/M5Cardputer.h).
 
 Load only trusted code. A module exports `setup(M5)`, `loop(M5)` or both.
 
 ## ESP32-S3 binaries
 
-[Start the local runner](install.md#start-the-local-runner), choose **ESP32-S3 binary**, select the image type and use **Open binary** and **Run QEMU**. Focus the display before typing. **G0** maps to F1. The native profile supports the LCD and keypad. See [verification and limits](../PROJECT.md) for the tested firmware.
+[Start the local runner](install.md#start-the-local-runner), choose **ESP32-S3 binary**, select the image type and use **Open binary** and **Run QEMU**. Focus the display before typing. **G0** maps to F1. The native profile supports the LCD and keypad. The local runner reports whether its QEMU executable is usable and whether an application flash profile is configured. Without an application profile, use Full flash. Errors remain visible while status updates; switching to JavaScript stops the guest first. If a running guest becomes disconnected, reconnect before switching modes. If an upload loses its response, the runner keeps the upload outcome unknown until Stop acknowledges cancellation of pending uploads. With an older runner that cannot confirm cancellation, stop and restart the local runner and reload the page before changing modes. See [verification and limits](../PROJECT.md) for the tested firmware.
 
 ## Experimental UART peripherals on main
 

@@ -238,3 +238,36 @@ textarea:focus-visible, #console:focus-visible { outline-offset: -2px; }
 @media (max-width:420px) {
   .masthead { flex-wrap:wrap; gap:8px }
 }
+
+
+#binary-error {
+  margin: 8px 16px 12px;
+  padding: 10px 12px;
+  color: #ffd7bd;
+  border: 1px solid #a96842;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+#touch-controls { display: none; }
+@media (max-width: 680px) {
+  #keypad, .board-button { display: none; }
+  #touch-controls { display: block; padding: 10px; border-top: 1px solid var(--line); }
+  .touch-actions, #touch-keypad {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+    gap: 4px;
+  }
+  #touch-keypad .row { display: contents; }
+  .touch-actions { margin-bottom: 8px; grid-template-columns: repeat(2, minmax(44px, 1fr)); }
+  #touch-keypad .key, .touch-actions button {
+    color: var(--text);
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #1c251f;
+    font: 600 .75rem/1 system-ui, sans-serif;
+    touch-action: none;
+  }
+  #touch-keypad .key.on, .touch-actions button.on { background: #39e78377; }
+}

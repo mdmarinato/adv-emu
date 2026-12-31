@@ -10,22 +10,22 @@ The [browser emulator](https://mdmarinato.github.io/adv-emu/) runs JavaScript ex
 
 For local JavaScript examples, download one ADV-emu archive and `SHA256SUMS.txt`. For native firmware on Debian 13 x86-64, also download the QEMU runtime. Keep the files together in an empty directory.
 
-[Release 0.5.8](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.8)
+[Release 0.5.9](https://github.com/mdmarinato/adv-emu/releases/tag/v0.5.9)
 
 | File | Purpose |
 | --- | --- |
-| `adv-emu-0.5.8.zip` or `adv-emu-0.5.8.tar.gz` | Local runner, interface, examples, documentation and tests |
+| `adv-emu-0.5.9.zip` or `adv-emu-0.5.9.tar.gz` | Local runner, interface, examples, documentation and tests |
 | `qemu-cardputer-linux-x86-64.tar.gz` | Native Cardputer ADV runtime for Debian 13 x86-64 |
 | `qemu-cardputer-source.tar.gz` | Optional matching [QEMU source and build inputs](build-qemu.md) |
 | `SHA256SUMS.txt` | SHA-256 hashes for the four named packages |
 
-Verify the archives before extraction. On Windows use `Get-FileHash .\adv-emu-0.5.8.zip -Algorithm SHA256`. On macOS use `shasum -a 256 adv-emu-0.5.8.zip`. Compare each result with the matching filename in `SHA256SUMS.txt`.
+Verify the archives before extraction. On Windows use `Get-FileHash .\adv-emu-0.5.9.zip -Algorithm SHA256`. On macOS use `shasum -a 256 adv-emu-0.5.9.zip`. Compare each result with the matching filename in `SHA256SUMS.txt`.
 
-On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots. Use the [published checksum file](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.8/SHA256SUMS.txt) for the four release assets.
+On Debian run `sha256sum --ignore-missing -c SHA256SUMS.txt`. Confirm every file you downloaded reports `OK`. Stop if a hash differs or a downloaded package is missing from the results. GitHub generates separate source snapshots. Use the [published checksum file](https://github.com/mdmarinato/adv-emu/releases/download/v0.5.9/SHA256SUMS.txt) for the four release assets.
 
 ## Run JavaScript locally
 
-Extract the verified ADV-emu archive. In the extracted `adv-emu-0.5.8` directory, start a static server with Python 3.12 or later.
+Extract the verified ADV-emu archive. In the extracted `adv-emu-0.5.9` directory, start a static server with Python 3.12 or later.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -35,19 +35,19 @@ Open <http://127.0.0.1:8000/>, choose **JavaScript module**, select **hello.js**
 
 ## Start the local runner
 
-The optional `--check` command runs the local QEMU version probe without starting a guest. A missing `libfdt.so.1` on Debian requires `libfdt1`. JavaScript examples run independently.
+The optional `--check` command checks the local QEMU version and ESP32-S3 machine support without starting a guest. Add `--cardputer` (or `--console usb-serial-jtag`) to also check the patched Cardputer ADV machine option. These bounded help probes do not validate firmware boot or hardware behavior. A missing `libfdt.so.1` on Debian requires `libfdt1`. JavaScript examples run independently. On a source checkout with the latest runner, the interface also reports native runtime availability and disables unsupported application uploads. Restart the service after installing a missing runtime dependency.
 
-On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.8.tar.gz`.
+On Debian 13 x86-64 with Python 3.12 or later, extract the ZIP as shown below. For the tar archive replace the first command with `tar -xzf adv-emu-0.5.9.tar.gz`.
 
 ```sh
-unzip adv-emu-0.5.8.zip
-cd adv-emu-0.5.8
+unzip adv-emu-0.5.9.zip
+cd adv-emu-0.5.9
 tar -xzf ../qemu-cardputer-linux-x86-64.tar.gz
 ```
 
 ```sh
 sudo apt install libglib2.0-0t64 libpixman-1-0 libgcrypt20 libfdt1 libslirp0 libgnutls30t64 libcurl4t64 libzstd1 zlib1g
-python3 -m server.run --check --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa
+python3 -m server.run --check --cardputer --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa
 python3 -m server.run --qemu ./qemu-cardputer-linux-x86-64/bin/qemu-system-xtensa \
   --cardputer --console usb-serial-jtag
 ```

@@ -5,8 +5,17 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing draft release tag
+        description: Release tag (existing draft by default)
         required: true
+        type: string
+      publish_new:
+        description: Create a new release from the exact expected main commit
+        required: false
+        default: false
+        type: boolean
+      expected_sha:
+        description: Full main commit SHA (required when creating a new release)
+        required: false
         type: string
       qemu_from:
         description: Published tag with matching QEMU inputs, or blank for runner archives only
@@ -19,7 +28,7 @@ jobs:
   checks:
     uses: ./.github/workflows/ci.yml
     with:
-      source_ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.sha }}
+      source_ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.publish_new && inputs.expected_sha || format('refs/tags/{0}', inputs.tag)) || github.sha }}
   assets:
     needs: checks
     runs-on: ubuntu-24.04
@@ -35,12 +44,26 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
           TESTED_SHA: ${{ needs.checks.outputs.tested_sha }}
+          PUBLISH_NEW: ${{ inputs.publish_new || false }}
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
         run: |
           set -euo pipefail
           [[ "$TESTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-beta)?$ ]]
           test "$(git rev-parse HEAD)" = "$TESTED_SHA"
-          test "$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")" = "$TESTED_SHA"
+          if [[ "$PUBLISH_NEW" == true ]]; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+            test "$EXPECTED_SHA" = "$GITHUB_SHA"
+            test "$TESTED_SHA" = "$EXPECTED_SHA"
+            test "$(git rev-parse origin/main)" = "$TESTED_SHA"
+            if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+              echo "::error::The requested new release tag already exists."
+              exit 1
+            fi
+          else
+            test "$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")" = "$TESTED_SHA"
+          fi
           test "$RELEASE_TAG" = "v$(cat VERSION)"
           git merge-base --is-ancestor HEAD origin/main
           python3 .github/check-references.py
@@ -50,9 +73,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
           QEMU_TAG: ${{ inputs.qemu_from }}
+          TESTED_SHA: ${{ needs.checks.outputs.tested_sha }}
+          PUBLISH_NEW: ${{ inputs.publish_new || false }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push || ( "$PUBLISH_NEW" == true && -z "$QEMU_TAG" ) ]]; then
             QEMU_TAG=$(gh release view --json tagName --jq .tagName)
           fi
           if [[ -n "$QEMU_TAG" ]]; then
@@ -68,7 +93,7 @@ jobs:
             done
           fi
           (cd release && sha256sum *.zip *.tar.gz > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$PUBLISH_NEW" != true ]]; then
             test "$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft)" = true
             if [[ "$RELEASE_TAG" == *-beta ]]; then
               test "$(gh release view "$RELEASE_TAG" --json isPrerelease --jq .isPrerelease)" = true || {
@@ -82,6 +107,14 @@ jobs:
             release_flags=()
             if [[ "$RELEASE_TAG" == *-beta ]]; then
               release_flags+=(--prerelease --latest=false)
+            fi
+            if [[ "$PUBLISH_NEW" == true ]]; then
+              # Create the ref exclusively after all package checks. An existing
+              # ref (including a race) fails rather than being silently retargeted.
+              test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$TESTED_SHA"
+              gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+                -f ref="refs/tags/$RELEASE_TAG" -f sha="$TESTED_SHA" --silent
+              test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$TESTED_SHA"
             fi
             gh release create "$RELEASE_TAG" release/* --verify-tag "${release_flags[@]}" \
               --title "ADV-emu ${RELEASE_TAG#v}" --notes-file "downloads/$RELEASE_TAG/README.md"

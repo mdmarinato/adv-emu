@@ -1,5 +1,11 @@
 # ADV-emu project status
 
+## v0.5.9
+
+- Harden native runner lifecycle, serial feedback, runtime diagnostics, input edges and mobile keyboard controls.
+- On Debian 13 x86-64, verified the published 0.5.8 QEMU archive and the documented Launcher 3.0.0 merged image checksums. The patched QEMU 9.2.2 machine booted the firmware and was still running at 24 seconds with one ROM boot and zero observed guest assertions. USB Serial/JTAG `version` returned `Launcher 3.0.0`.
+- Local test dependencies were extracted to a disposable directory. The environment denied Unix sockets, so the optional QMP monitor was omitted in the isolated test harness only. The release keeps the original Unix-domain QMP transport. LCD/QMP interactions, physical hardware and SD-card mounting were not qualified by this run; the firmware reported an SD-card mount failure.
+
 ## v0.5.8
 
 - Preserve newer editor changes when module requests finish late.
