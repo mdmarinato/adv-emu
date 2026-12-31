@@ -283,7 +283,12 @@ test('legacy runner cannot silently clear an ambiguous upload with idle polls or
   await upload();
   await page.waitForTimeout(450);
   assert.equal(await page.isDisabled('#binary-run'), true);
+  const stopped = page.waitForResponse(response => response.url().endsWith('/api/stop'));
   await selectMode('module');
+  await stopped;
+  await page.waitForFunction(() => !document.querySelector('#runtime').disabled &&
+    /restart.*reload/i.test(document.querySelector('#binary-error').textContent));
+  assert.equal(sim.stopCalls, 1);
   assert.equal(await page.inputValue('#runtime'), 'binary');
   assert.match(await page.textContent('#binary-error'), /restart.*reload/i);
   assert.equal(await page.isVisible('#binary-stop'), true);
