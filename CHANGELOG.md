@@ -2,6 +2,15 @@
 
 [Hosted interface](https://mdmarinato.github.io/adv-emu/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
+## 0.5.9 · 2026-12-30
+
+- Keep native runner errors visible while the status refreshes; stop the guest and queued audio before switching to JavaScript and lock the runtime selector during uploads and other guest operations. Fence late or partial uploads after Stop; older runner archives require restart/reload when an upload outcome is unknown.
+- Verify the ESP32-S3 machine and patched Cardputer option in bounded, guest-free QEMU help probes; report runtime-library errors, disable unsupported application uploads, and retain compatibility with older runner archives.
+- Preserve input edges between rendered frames and release G0 correctly after focus changes. Provide a labeled touch keyboard with larger targets on narrow screens.
+- Stream serial prompts immediately without duplicating them or exposing incomplete bridge packets in the console.
+- Exercise native-mode controls with synthetic API responses and the real local HTTP runner without QEMU in Chromium CI. These tests do not certify the native QEMU board or physical hardware.
+- The documented Launcher 3.0.0 image booted on the patched QEMU 9.2.2 machine, with one ROM boot, no observed guest assertions, and a successful USB serial `version` response. The monitor was omitted in the isolated test because Unix sockets were unavailable; LCD, QMP controls and physical hardware were not verified in this run.
+
 ## 0.5.8 · 2026-12-28
 
 - Preserve newer editor changes when module requests finish late.

@@ -30,9 +30,12 @@ const hw = {
 };
 const M5 = createM5(hw);
 const keypad = renderKeypad($('#keypad'), keyboard);
+const touchKeypad = renderKeypad($('#touch-keypad'), keyboard, true);
 
 const g0 = $('#btn-g0');
-bindMomentary(g0, () => buttons.set('G0', true), () => buttons.set('G0', false));
+bindMomentary(g0, () => buttons.set('G0', true, 'board'), () => buttons.set('G0', false, 'board'));
+const touchG0 = $('#touch-g0');
+bindMomentary(touchG0, () => buttons.set('G0', true, 'touch'), () => buttons.set('G0', false, 'touch'));
 $('#board-info').textContent = `${BOARD.mcu} · ${BOARD.display.width} × ${BOARD.display.height}`;
 
 // ---- runner ----
@@ -64,15 +67,15 @@ function frame() {
     try { fw.loop?.(M5); } catch (e) { fail(e); }
   }
   if (binary.active()) {
-    for (const key of keyboard.pressedKeys()) {
-      if (keyboard.wasPressed(key)) binary.key(key);
-    }
+    for (const key of keyboard.justPressedKeys()) binary.key(key);
     if (buttons.wasPressed('G0')) binary.pressG0();
   }
   keyboard.update();
   buttons.update();
   keypad.sync();
+  touchKeypad.sync();
   g0.classList.toggle('on', buttons.isPressed('G0'));
+  touchG0.classList.toggle('on', buttons.isPressed('G0'));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -93,7 +96,7 @@ async function loadSource(text, name) {
 
 $('#run').onclick = () => loadSource($('#code').value, 'editor');
 $('#stop').onclick = () => { stop(); log('■ Stopped'); };
-$('#btn-reset').onclick = () => {
+$('#touch-reset').onclick = $('#btn-reset').onclick = () => {
   if (binary.active()) binary.reset();
   else { stop(); display.clear(); if (fw) start(); }
 };

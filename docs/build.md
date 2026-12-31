@@ -17,7 +17,15 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open <http://127.0.0.1:8000/> and run [hello.js](../firmware/examples/hello.js). The static server supports browser examples only. Stop it with Ctrl+C. For firmware use the [local runner](install.md#start-the-local-runner).
 
-The automated tests check flash assembly, boot evidence, local access rules, JavaScript examples and speaker scheduling. To verify the native LCD and console, follow the [Launcher procedure](../PROJECT.md). To change the board model, [build the patched QEMU](build-qemu.md).
+The automated tests check flash assembly, boot evidence, local access rules, input edges, live serial prompts, QEMU capability detection, JavaScript examples and speaker scheduling. On a development checkout with Chrome installed, run the browser regression tests:
+
+```sh
+npm install --ignore-scripts --no-package-lock --no-save playwright-core@1.65.2
+node tests/browser.mjs
+node --test tests/binary-browser.mjs
+```
+
+Set `CHROMIUM_PATH` to an existing Chromium executable when Chrome is not installed. The second browser suite uses synthetic control responses to exercise native-mode UI errors, stop/start transitions and the touch keyboard; it also starts the actual loopback runner without a QEMU executable. Neither suite emulates native firmware. To verify the native LCD and console, follow the [Launcher procedure](../PROJECT.md). To change the board model, [build the patched QEMU](build-qemu.md).
 
 ## Public checks
 

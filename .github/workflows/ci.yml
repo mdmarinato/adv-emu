@@ -54,5 +54,6 @@ jobs:
         run: |
           npm install --ignore-scripts --no-package-lock --no-save playwright-core@1.65.2
           node tests/browser.mjs
+          node --test tests/binary-browser.mjs
       - name: Verify both runner packages
         run: bash scripts/package.sh "$RUNNER_TEMP/packages"

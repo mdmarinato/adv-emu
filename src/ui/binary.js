@@ -14,16 +14,21 @@ export function bindBinaryRunner(display, stopModule) {
   const form = $('#binary-firmware');
   const file = $('#binary-file');
   const state = $('#binary-status');
+  const errorBox = $('#binary-error');
   const serial = $('#binary-console');
   const transport = $('#binary-transport');
   const serialInput = $('#serial-input');
   const command = $('#serial-command');
   const connectButton = $('#connect-local');
   const runButton = $('#binary-run');
+  const stopButton = $('#binary-stop');
+  const format = $('#binary-format');
+  const appOption = format.querySelector('option[value="app"]');
   let generation;
   let romBoots;
   let cursor;
   let audio;
+  const audioSources = new Set();
   let playAt = 0;
   let pending = false;
   let operation = 0;
@@ -33,6 +38,46 @@ export function bindBinaryRunner(display, stopModule) {
   let serviceReady = false;
   let nativePanel = false;
   let promptSeen = false;
+  let connecting = false;
+  let qemuAvailable = false;
+  let guestRunning = false;
+  // A failed/aborted response can leave a start request executing remotely.
+  let guestStateUnknown = false;
+  let runFence = null;
+  let ambiguousFence = null;
+
+  function unknownMessage(detail = '') {
+    const action = ambiguousFence && runFence ?
+      'Use Stop to cancel the pending upload before continuing.' :
+      'This runner cannot confirm cancellation. Restart the local runner and reload this page before continuing.';
+    return [detail, 'Upload outcome unknown.', action].filter(Boolean).join(' ');
+  }
+
+  function showError(message = '') {
+    errorBox.textContent = message;
+    errorBox.hidden = !message;
+  }
+
+  function refreshControls() {
+    runtime.disabled = pending || connecting;
+    runButton.disabled = pending || !serviceReady || !qemuAvailable || guestStateUnknown ||
+      (format.value === 'app' && appOption.disabled);
+    stopButton.disabled = pending || !serviceReady || (!guestRunning && !guestStateUnknown);
+    command.disabled = serialInput.querySelector('button').disabled =
+      pending || !serviceReady || !guestRunning;
+    connectButton.hidden = !connected || serviceReady;
+    connectButton.disabled = connecting || pending;
+    file.disabled = format.disabled = pending;
+  }
+
+  function showMode(binary) {
+    connected = binary;
+    runtime.value = binary ? 'binary' : 'module';
+    form.hidden = !binary;
+    $('#native-panel').hidden = !binary;
+    $('#module-panel').hidden = binary;
+    refreshControls();
+  }
 
   async function request(path, body) {
     const response = await fetch(apiBase + path, body === undefined ? {} : {
@@ -44,8 +89,20 @@ export function bindBinaryRunner(display, stopModule) {
       throw new Error('Start the local ADV-emu service to run a binary.');
     }
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
+    if (!response.ok) {
+      const error = new Error(typeof result?.error === 'string' ? result.error : 'Unexpected service response.');
+      // A structured error means the request finished at the service. A
+      // transport failure or malformed response cannot establish that.
+      error.confirmed = typeof result?.error === 'string';
+      throw error;
+    }
     return result;
+  }
+
+  function stopPlayback() {
+    for (const node of audioSources) node.stop();
+    audioSources.clear();
+    playAt = 0;
   }
 
   function play(chunks) {
@@ -59,18 +116,38 @@ export function bindBinaryRunner(display, stopModule) {
     const node = audio.createBufferSource();
     node.buffer = buffer;
     node.connect(audio.destination);
+    audioSources.add(node);
+    node.onended = () => {
+      node.disconnect();
+      audioSources.delete(node);
+    };
     node.start(playAt);
     playAt += buffer.duration;
   }
 
   function update(result) {
+    if (!result || !Number.isInteger(result.generation) || typeof result.running !== 'boolean' ||
+        !Array.isArray(result.audio)) throw new Error('Unexpected service response.');
     nativePanel = !!result.nativePanel;
+    guestRunning = result.running;
+    runFence = typeof result.runFence === 'string' && /^[0-9a-f]{32}$/.test(result.runFence) ?
+      result.runFence : null;
+    // An idle poll is not a cancellation acknowledgement: the upload could
+    // still be in transit or waiting to acquire the server lifecycle lock.
+    // Published older runner archives do not report this field. Allow an
+    // explicit attempt rather than treating an unknown capability as absent.
+    const capabilityKnown = typeof result.qemuAvailable === 'boolean';
+    qemuAvailable = result.qemuAvailable !== false;
+    appOption.disabled = !result.applicationProfile;
+    if (appOption.disabled && format.value === 'app') format.value = 'flash';
     if (generation !== result.generation) {
+      stopPlayback();
       generation = result.generation;
       promptSeen = false;
       if (connected) display.clear();
     }
     if (romBoots !== result.romBoots) {
+      stopPlayback();
       romBoots = result.romBoots;
       promptSeen = false;
     }
@@ -86,14 +163,16 @@ export function bindBinaryRunner(display, stopModule) {
     else if (result.romBoots === 1) evidence.push('ROM boot observed');
     if (result.guestAssertions) evidence.push(`Guest assertions: ${result.guestAssertions}`);
     if (result.bridgeDetected) evidence.push('UART bridge active');
-    const runtimeState = result.running ? 'QEMU running' : result.exitCode === null ? 'Ready' : 'QEMU stopped';
+    if (!capabilityKnown) evidence.push('This runner does not report QEMU availability. Update the local runner for diagnostics.');
+    const runtimeState = result.running ? 'QEMU running' :
+      !qemuAvailable ? (result.qemuError || 'QEMU unavailable. Restart the local runner after setup.') :
+      result.exitCode === null ? 'Ready' : 'QEMU stopped';
     state.textContent = [runtimeState, ...evidence].join(' · ');
     const consoleName = result.consoleTransport === 'usb-serial-jtag' ? 'USB Serial/JTAG' : 'UART0';
     transport.textContent = nativePanel ?
       `QEMU console uses ${consoleName}. Display and keys use the native Cardputer profile.` :
       `QEMU console uses ${consoleName}. The virtual display and audio require the firmware UART bridge.`;
-    $('#binary-stop').disabled = !result.running;
-    command.disabled = serialInput.querySelector('button').disabled = !result.running;
+    refreshControls();
     if (!connected) return;
     if (!lcd && hadLcd) display.clear();
     if (lcd && !nativePanel) {
@@ -109,7 +188,8 @@ export function bindBinaryRunner(display, stopModule) {
         display.print(line);
       });
     }
-    play(result.audio);
+    if (guestRunning) play(result.audio);
+    else stopPlayback();
   }
 
   async function refreshPanel(observed) {
@@ -135,92 +215,141 @@ export function bindBinaryRunner(display, stopModule) {
       }
     } catch (error) {
       if (connected && observed === operation) {
-        state.textContent = pages ? 'Local service disconnected. Start it and reconnect.' : error.message;
-        if (pages) {
-          serviceReady = false;
-          runButton.disabled = true;
-          $('#binary-stop').disabled = command.disabled = serialInput.querySelector('button').disabled = true;
-          connectButton.hidden = false;
-        }
+        stopPlayback();
+        state.textContent = 'Local service disconnected. Start it and reconnect.';
+        serviceReady = false;
+        refreshControls();
       }
     } finally {
       setTimeout(watch, 110);
     }
   }
 
-  runtime.addEventListener('change', () => {
-    connected = runtime.value === 'binary';
-    form.hidden = !connected;
-    $('#native-panel').hidden = !connected;
-    $('#module-panel').hidden = connected;
-    connectButton.hidden = !connected || !pages || serviceReady;
-    runButton.disabled = !serviceReady;
-    if (connected) {
+  runtime.addEventListener('change', async () => {
+    const next = runtime.value === 'binary';
+    if (next === connected) return;
+    if (pending || connecting) {
+      runtime.value = connected ? 'binary' : 'module';
+      return;
+    }
+    if (next) {
+      operation++;
+      showMode(true);
       stopModule();
       display.clear();
+      return;
     }
+    // Keep the native controls visible until the service has acknowledged
+    // stopping its single guest. Never switch runtimes during an upload.
+    runtime.value = 'binary';
+    if (serviceReady) {
+      if (!await change('/api/stop', new Uint8Array()) || guestRunning) return;
+      if (guestStateUnknown) {
+        showError(unknownMessage());
+        return;
+      }
+    } else if (guestRunning || guestStateUnknown) {
+      showError('Reconnect to the local service to stop the guest before switching runtimes.');
+      return;
+    }
+    operation++;
+    showError();
+    showMode(false);
+    display.clear();
   });
 
+  format.addEventListener('change', refreshControls);
+
   async function change(path, body) {
-    if (pending || !serviceReady) return;
+    if (pending || !serviceReady) return false;
     pending = true;
     operation++;
-    if (path.startsWith('/api/run/')) {
-      command.disabled = serialInput.querySelector('button').disabled = true;
+    showError();
+    const starting = path.startsWith('/api/run/');
+    const stopping = path === '/api/stop';
+    if (starting) {
+      guestStateUnknown = true;
+      ambiguousFence = runFence;
+      if (runFence) path += '?fence=' + runFence;
       state.textContent = 'Starting QEMU…';
     }
+    refreshControls();
     try {
       update(await request(path, body));
+      if (starting || (stopping && ambiguousFence && runFence && runFence !== ambiguousFence)) {
+        guestStateUnknown = false;
+        ambiguousFence = null;
+      }
+      if (guestStateUnknown) showError(unknownMessage());
+      return true;
     } catch (error) {
-      state.textContent = error.message;
+      if (starting && error.confirmed) {
+        guestStateUnknown = false;
+        ambiguousFence = null;
+      }
+      showError(guestStateUnknown ? unknownMessage(error.message) : error.message);
+      return false;
     } finally {
       pending = false;
+      refreshControls();
     }
   }
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!file.files[0]) return;
+    if (!file.files[0] || runButton.disabled) return;
     try {
       audio ??= new AudioContext();
       audio.resume().catch(() => {});
     } catch {
       // Serial and LCD remain usable on browsers with audio disabled.
     }
-    playAt = 0;
     await change(`/api/run/${$('#binary-format').value}`, file.files[0]);
   });
-  $('#binary-stop').addEventListener('click', () => change('/api/stop', new Uint8Array()));
+  stopButton.addEventListener('click', () => change('/api/stop', new Uint8Array()));
   serialInput.addEventListener('submit', event => {
     event.preventDefault();
     if (pending || command.disabled || !command.value) return;
     const line = new TextEncoder().encode(`${command.value}\n`);
     command.value = '';
-    change('/api/input', line);
+    change('/api/input', line).then(ok => {
+      if (!ok && !command.value) command.value = new TextDecoder().decode(line).slice(0, -1);
+    });
   });
 
   async function connect() {
-    connectButton.disabled = true;
-    if (pages) state.textContent = 'Connecting to the local service…';
+    if (connecting || pending) return;
+    connecting = true;
+    refreshControls();
+    state.textContent = 'Connecting to the local service…';
     try {
       const result = await request('/api/state');
       if (!Number.isInteger(result.generation) || !Array.isArray(result.audio)) {
         throw new Error('Unexpected service response.');
       }
       serviceReady = true;
-      runtime.value = 'binary';
-      runtime.dispatchEvent(new Event('change'));
+      showError(guestStateUnknown ? unknownMessage() : '');
+      if (!connected && (result.qemuAvailable || result.running)) {
+        operation++;
+        showMode(true);
+        stopModule();
+        display.clear();
+      }
       update(result);
     } catch {
-      if (pages) state.textContent = 'Start the local service with --allow-pages and allow local network access if prompted.';
+      serviceReady = false;
+      state.textContent = pages ?
+        'Start the local service with --allow-pages and allow local network access if prompted.' :
+        'Start the local ADV-emu service to run a binary.';
     } finally {
-      connectButton.disabled = false;
+      connecting = false;
+      refreshControls();
     }
   }
 
+  connectButton.addEventListener('click', connect);
   if (pages) {
     state.textContent = 'Start the local service, then connect.';
-    connectButton.addEventListener('click', connect);
   } else {
     connect();
   }
@@ -228,8 +357,9 @@ export function bindBinaryRunner(display, stopModule) {
 
   function sendPanelKey(value) {
     if (command.disabled || pending) return;
+    const observed = operation;
     request('/api/key', new TextEncoder().encode(panelKeys[value] ?? value)).catch(error => {
-      state.textContent = error.message;
+      if (connected && observed === operation) showError(error.message);
     });
   }
 
